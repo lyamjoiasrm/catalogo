@@ -163,6 +163,29 @@ dialog:modal{max-width:100vw;max-height:100dvh;overflow:visible}
 
 /* Sacola em tela estreita: quantidade desce para baixo do nome, o nome usa a largura toda */
 @media (max-width:400px){.li{grid-template-columns:56px 1fr!important;row-gap:6px}.li>.qty{grid-column:2;justify-self:start}}
+
+/* ===== Vidro líquido (expo-glass-effect / Liquid Glass do iOS 26, recriado em CSS) com realce lilás =====
+   Translúcido + desfoque + reflexo fino na borda + brilho no topo. Realce: lilás da assinatura (--lilas = toque).
+   Texto continua legível: painéis de leitura ficam 80–90% opacos. Sem suporte a desfoque: cor sólida. */
+:root{--lilas:#B79CDB;--lilas-tx:#5E4385;--vidro-borda:rgba(255,255,255,.6);--vidro-brilho:rgba(255,255,255,.75);--vidro-sombra:rgba(62,50,42,.16)}
+.bar{background:linear-gradient(180deg,rgba(250,247,242,.66),rgba(250,247,242,.42))!important;
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--vidro-borda)!important;
+  box-shadow:inset 0 1px 0 var(--vidro-brilho),inset 0 -1px 0 rgba(115,82,143,.06),0 10px 34px var(--vidro-sombra)!important}
+.seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--lilas) 30%,#FAF7F2),color-mix(in srgb,var(--lilas) 14%,#FAF7F2))!important;color:var(--lilas-tx)!important;
+  box-shadow:inset 0 1px 0 var(--vidro-brilho),0 0 0 1px color-mix(in srgb,var(--lilas) 45%,transparent),0 4px 14px color-mix(in srgb,var(--lilas) 35%,transparent)!important}
+.btn:not(.ghost), .bagbar{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0) 55%),color-mix(in srgb,var(--roxo) 88%,transparent)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);color:#fff!important;
+  border:1px solid color-mix(in srgb,var(--lilas) 70%,#fff)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 6px color-mix(in srgb,var(--roxo) 60%,#000 20%),0 10px 28px color-mix(in srgb,var(--lilas) 55%,transparent)!important}
+.sheet, .side{background:linear-gradient(165deg,rgba(250,247,242,.92),rgba(250,247,242,.82))!important;
+  -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
+  border:1px solid var(--vidro-borda)!important;
+  box-shadow:inset 0 1px 0 var(--vidro-brilho),0 0 0 1px color-mix(in srgb,var(--lilas) 22%,transparent),0 24px 60px var(--vidro-sombra)!important}
+dialog::backdrop{background:color-mix(in srgb,var(--lilas) 18%,rgba(62,50,42,.32))!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bar,.sheet, .side{background:#FAF7F2!important}.btn:not(.ghost), .bagbar{background:var(--roxo)!important}}
+.scrim{background:color-mix(in srgb,var(--lilas) 18%,rgba(62,50,42,.32))!important;-webkit-backdrop-filter:blur(10px) saturate(140%)!important;backdrop-filter:blur(10px) saturate(140%)!important}
+.btn:not(.ghost):active, .btn:not(.ghost).clk, .bagbar:active, .bagbar.clk, .seg button:active{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),var(--lilas)!important;color:var(--lilas-tx)!important}
 </style>
 </head>
 <body>
