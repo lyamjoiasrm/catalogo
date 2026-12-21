@@ -4,570 +4,209 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EFE9E1">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Lyam Joias · CRM (protótipo v2)</title>
+<title>Lyam Jóias · Catálogo</title>
 <link rel="icon" id="fav">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
-/* Tokens do DESIGN.md: bege é a base, roxo é assinatura, dourado é luz */
-:root{
-  --bege:#EFE9E1; --bege2:#E8DFD3; --off:#FAF7F2;
-  --roxo:#73528F; --roxo2:#A98CC4; --ouro:#C9A24B; --ouro2:#D9B36A;
-  --marrom:#76583F; --tinta:#3E322A; --rosa:#F2DCD2;
-  /* Auditoria 2026-12-21: marrom escurecido para contraste ≥ 4,5:1; um só roxo (o da logo); cores avulsas viraram tokens */
-  --alerta:#9b4a3c; --alerta2:#7d3b2f; --ok:#7FB08A; --dif:#C9806E; --ouro-tx:#6F5420;
-  --toque:#B79CDB; --toque-bg:#D9C8EE; --toque-tx:#5E4385;
-  /* Retângulos concêntricos: raio interno = raio externo − padding */
-  --pad:12px; --r-outer:28px; --r-mid:calc(var(--r-outer) - var(--pad)); --r-inner:calc(var(--r-mid) - 6px);
-}
+:root{--bege:#EFE9E1;--bege2:#E8DFD3;--off:#FAF7F2;--roxo:#73528F;--roxo2:#A98CC4;--ouro:#C9A24B;--marrom:#76583F;--tinta:#3E322A;--rosa:#F2DCD2;
+  /* Auditoria 2026-12-21: mesmos tokens do CRM */
+  --alerta2:#7d3b2f;--ouro-tx:#6F5420;--toque:#B79CDB;--toque-bg:#D9C8EE;--toque-tx:#5E4385;
+  --pad:10px;--r-outer:26px;--r-mid:calc(var(--r-outer) - var(--pad))}
 *{box-sizing:border-box;margin:0}
-body{font-family:Montserrat,system-ui,sans-serif;color:var(--tinta);min-height:100vh;font-size:14px;
-  background:radial-gradient(900px 500px at 0% 0%,var(--off),transparent 60%),var(--bege)}
-.display{font-family:"Playfair Display",serif;font-weight:600}
-.script{font-family:"Pinyon Script",cursive;font-weight:400}
-/* Logo: LYAM + "joias" em script (versão completa só ≥120px) */
-.logo{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
-.logo b{font-family:"Playfair Display",serif;font-weight:500;letter-spacing:.32em;padding-left:.32em;color:var(--roxo)}
-.logo i{font-family:"Pinyon Script";font-style:normal;color:var(--marrom);margin-top:-.15em}
-/* Vidro: só na camada de navegação (login, barra, folhas modais) */
-.glass{background:linear-gradient(160deg,#FAF7F2cc,#FAF7F299);backdrop-filter:blur(22px) saturate(140%);
-  -webkit-backdrop-filter:blur(22px) saturate(140%);border:1px solid #ffffffb3;
-  box-shadow:inset 0 1px 0 #fff,0 18px 40px #8A6A4F2e}
-.card{background:var(--bege2);border-radius:var(--r-outer);padding:var(--pad)}
-.card .inner{background:var(--off);border-radius:var(--r-mid);padding:16px;overflow:auto}
-button{font:inherit;border:0;cursor:pointer;border-radius:999px;padding:10px 18px;font-weight:600}
-.primary{background:var(--roxo);color:#fff}
-.ghost{background:#8A6A4F14;color:var(--tinta)}
-.link{background:none;color:var(--roxo);padding:4px 8px}
-input,select{font:inherit;width:100%;padding:12px 14px;border-radius:var(--r-inner);border:1px solid #8A6A4F33;background:var(--off);color:var(--tinta);outline:none}
-input:focus,select:focus{border-color:var(--roxo2)}
-label{font-size:12px;color:var(--marrom);display:grid;gap:4px}
-/* Login */
-#login{display:grid;place-items:center;min-height:100vh;padding:20px}
-#login .box{width:min(360px,100%);border-radius:var(--r-outer);padding:32px 24px;text-align:center}
-.lyam-logo.hdr{width:120px;height:67px}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--bege);color:var(--tinta);font-size:14px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+/* Topo: só a logo */
+.hero{display:grid;place-items:center;padding:calc(34px + env(safe-area-inset-top)) 0 6px}
+.hero .logo{width:min(190px,50vw);aspect-ratio:950/530}
 .lyam-logo svg{display:block;width:100%;height:100%}
-.brandimg{width:180px;height:180px;border-radius:40px;overflow:hidden;display:block;margin:0 auto;box-shadow:0 10px 30px #73528F40}
-.thumb{width:44px;height:44px;border-radius:12px;object-fit:cover;display:grid;place-items:center;background:var(--bege2);color:var(--marrom);font-family:"Playfair Display";font-size:18px}
-.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}.fotos .add{display:grid;place-items:center;align-content:center;gap:4px;border:1.5px dashed #8A6A4F66;background:var(--off);color:var(--marrom);font-size:12px;font-weight:500;cursor:pointer;text-align:center}.fotos .add b{font-size:22px;font-weight:400}
-@media (max-width:640px){#stkv>:last-child:nth-child(odd){grid-column:1/-1}}
-.invhow{margin:0 0 12px;color:var(--marrom);font-size:14px;line-height:1.5}
-.invsum{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.invsum span{background:var(--bege);border-radius:999px;padding:7px 14px;font-size:14px}.invsum .bad{background:var(--rosa)}
-.invlist{display:grid;gap:8px;margin-top:10px}
-.invrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--off);border-radius:18px;padding:12px 12px 12px 16px;border:1.5px solid transparent}
-.invrow.ok{border-color:#7FB08A55}.invrow.dif{border-color:#C9806E66}
-.invrow b{display:block;font-weight:600;font-size:15px}.invrow small{color:var(--marrom);font-size:12px}
-.invctl{display:flex;align-items:center;gap:10px;flex:none}
-.invctl .qty{display:flex;align-items:center;gap:4px;background:var(--bege);border-radius:999px;padding:3px}
-.invctl .qty button{width:36px;height:36px;border-radius:50%;background:var(--off);font-size:18px;padding:0}.invctl .qty span{min-width:26px;text-align:center;font-weight:600}
-.th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--marrom);font-weight:500;margin:0 0 10px}
-.tlist{display:flex;flex-wrap:wrap;gap:8px}.tchip{display:inline-flex;align-items:center;gap:6px;background:var(--bege);border-radius:999px;padding:4px 6px 4px 4px}
-.tchip .tname{background:var(--off);border-radius:999px;padding:7px 12px;font-weight:500;font-size:14px;color:var(--tinta)}.tchip small{color:var(--marrom);font-size:12px;min-width:12px;text-align:center}
-.tchip .tx{width:26px;height:26px;border-radius:50%;background:none;color:var(--alerta);font-size:12px;padding:0}
-.tadd{display:flex;gap:8px;margin-top:10px}.tadd input{flex:1}
-#v-manut .grid2{grid-template-columns:1fr!important;gap:10px}#v-manut .grid2+.grid2{margin-top:10px!important}#v-manut .card{grid-column:auto!important}
-#v-manut .card>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin-bottom:0;padding-bottom:10px;-webkit-user-select:none;user-select:none}
-#v-manut .card>h2::after{content:"⌄";font-family:Montserrat;font-size:20px;line-height:1;color:var(--marrom);transition:transform .25s;transform:translateY(-4px)}
-#v-manut .card.closed>h2::after{transform:rotate(-90deg)}#v-manut .card.closed>.inner{display:none!important}#v-manut .card:not(.closed)>h2{margin-bottom:10px}
-.eline{background:#8A6A4F0d;border-radius:18px;padding:10px}.ehead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.ehead b{font-size:13px;color:var(--marrom);font-weight:600}
-.cmode.sm button{padding:7px 12px;font-size:13px;flex:none}
-.kpi.go{cursor:pointer;transition:transform .15s}.kpi.go:active{transform:scale(.98)}.kpi small i{font-style:normal;float:right;font-size:15px;line-height:1;color:var(--marrom);opacity:.7}
-.verow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #8A6A4F1a}.verow span{font-size:15px}
-.preco s{color:var(--marrom);font-weight:400;font-size:.85em;margin-right:6px}.esp{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:#C9A24B22;color:var(--ouro-tx);padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
-.rec .wa{grid-column:1/-1;width:100%;background:#25D366;color:#fff;font-size:17px;padding:15px;border-radius:999px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:10px}
-.fotos div{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:var(--bege2)}.fotos img{width:100%;height:100%;object-fit:cover}
-.fotos button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:#3E322Acc;color:#fff;font-size:12px;padding:0}
-.fotos .capa{position:absolute;left:4px;bottom:4px;background:#73528F;color:#fff;font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;letter-spacing:.04em}
-.fotos .mv{left:4px;right:auto;top:4px}
-.prev{width:100%;aspect-ratio:4/5;border-radius:var(--r-inner);object-fit:cover;background:var(--bege2);display:none}
-.pin{display:flex;gap:10px;justify-content:center;margin:0}
-.pin span{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--marrom)}
-.pin span.f{background:var(--roxo);border-color:var(--roxo)}
-.pinrow{position:relative;display:flex;justify-content:center;align-items:center;height:28px;margin:24px 0 8px}.pdel{position:absolute;left:calc(50% + 46px);top:0;height:28px!important;min-height:0!important;width:34px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;box-shadow:none;color:var(--tinta);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}.pdel svg{width:22px;height:22px;display:block}.pdel:active,.pdel.on{color:var(--toque)}
-/* Feedback lilás ao tocar em qualquer item clicável */
-*{-webkit-tap-highlight-color:transparent}
-button,a,[onclick],[role=switch],[role=tab],summary,label,select{transition:background-color .15s,color .15s,border-color .15s}
-button:active,a:active,[onclick]:active,[role=tab]:active,summary:active,select:active,.clk{background-color:var(--toque-bg)!important;color:var(--toque-tx)!important;border-color:var(--toque)!important}
-.pdel:active,.pdel.clk{background:none!important;color:var(--toque)!important}
-.pad{display:grid;grid-template-columns:repeat(3,64px);gap:12px;justify-content:center;margin-top:12px}
-.pad button{height:64px;border-radius:50%;background:var(--off);font-size:22px;font-weight:500;color:var(--tinta);box-shadow:0 1px 0 #fff inset,0 2px 6px #8A6A4F1f}
-.err{color:var(--alerta);font-size:12px;min-height:16px}
-.note{font-size:11px;color:var(--marrom);margin-top:18px;line-height:1.6}
-/* App */
-#app{display:none}
-.shell{max-width:1180px;margin:auto;padding:20px 18px 40px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:10px}
-header .logo b{font-size:20px}header .logo i{font-size:18px}
-.who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--marrom)}
-.who select{width:auto;padding:6px 10px;border-radius:999px}
-h1{font-size:30px;margin:0 4px 16px;color:var(--marrom)}
-h1 .nome{color:var(--roxo);margin-left:8px}
-h2{font-family:"Playfair Display";font-weight:600;font-size:19px;color:var(--marrom);margin:6px 6px 12px}
-nav.tab{position:sticky;top:10px;width:max-content;margin:0 auto 20px;display:flex;gap:2px;padding:6px;border-radius:999px;z-index:10;max-width:calc(100vw - 20px);overflow:auto}
-nav.tab button{background:none;color:var(--marrom);padding:10px 16px;white-space:nowrap;font-weight:500}
-nav.tab button.on{background:var(--off);color:var(--roxo);font-weight:600;box-shadow:0 2px 8px #8A6A4F26}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}
-.kpi small{color:var(--marrom);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
-.kpi b{display:block;font-size:24px;margin-top:6px;font-variant-numeric:tabular-nums;font-weight:600}
-.kpi.alert .inner{background:var(--rosa)}
-.grid2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
-@media(max-width:820px){.grid2{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse}
-th{color:var(--marrom);text-align:left;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:8px;white-space:nowrap}
-td{padding:11px 8px;border-top:1px solid #8A6A4F1a;font-variant-numeric:tabular-nums}
-.pill{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
-.ok{background:var(--bege2)}.low,.late{background:var(--rosa);color:var(--alerta2)}.paid{background:#A98CC433;color:var(--roxo)}
-.bars{display:flex;align-items:flex-end;gap:10px;height:160px}
-.bars div{flex:1;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--ouro2),var(--ouro));position:relative}
-.bars div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--marrom)}
-.toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
-.sw{position:relative;width:46px;height:28px;border-radius:999px;background:var(--bege2);border:0;padding:0;cursor:pointer;transition:background .2s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #3E322A40;transition:left .2s}
-.sw.on{background:var(--roxo)}.sw.on::after{left:21px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:var(--off);padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
-.toast.show{opacity:1}
-.adduser{display:grid;grid-template-columns:1.2fr 1.6fr 1fr 1fr auto;gap:8px;margin-top:14px}
-@media(max-width:700px){.adduser{grid-template-columns:1fr 1fr}}
-.dots{background:none;border:0;font-size:22px;line-height:1;padding:4px 10px;border-radius:999px;color:var(--marrom);cursor:pointer}
-.dots:hover{background:var(--bege2)}
-.menu{position:fixed;z-index:30;min-width:210px;padding:6px;border-radius:20px;display:none}
-.menu.show{display:block}
-.menu button{display:flex;gap:10px;width:100%;text-align:left;background:none;border-radius:14px;padding:11px 12px;font-weight:500;color:var(--tinta)}
-.menu button:hover{background:#8A6A4F14}.menu .danger{color:var(--alerta)}.menu hr{border:0;border-top:1px solid #8A6A4F22;margin:4px 8px}
-.rec{width:min(520px,94vw)}
-.rec img{width:100%;border-radius:var(--r-inner);display:block;box-shadow:0 6px 24px #8A6A4F33;margin:6px 0 14px;background:#fff}
-.recbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#printArea{display:none}
-@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea img{width:100%}@page{margin:10mm}}
-.cmode{display:flex;gap:8px}.cmode button{flex:1;padding:10px 12px;border-radius:999px;background:var(--bege);color:var(--tinta);font-weight:500;font-size:14px}
-.cmode button.on{background:var(--roxo);color:#fff}
-.sug{display:none;background:var(--off);border-radius:16px;padding:4px;box-shadow:0 8px 24px #8A6A4F26;max-height:220px;overflow:auto}
-.sug.show{display:block}.sug button{display:block;width:100%;text-align:left;background:none;padding:11px 12px;border-radius:12px;color:var(--tinta);font-weight:500}
-.sug button small{color:var(--marrom);font-weight:400;margin-left:6px}.sug p{margin:0;padding:11px 12px;color:var(--marrom);font-size:14px}
-.picked{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#73528F14;border-radius:14px;padding:10px 12px;font-weight:500}
-.picked button{background:none;color:var(--roxo);font-size:14px;padding:4px 6px}
-.line .q{grid-column:1/-1!important}.line .rm{grid-column:-2/-1}.line:not(.t) label:not(.q){grid-column:1/-2}
-.tarja{display:flex;align-items:center;gap:12px;margin:18px 4px 10px;color:var(--marrom)}
-.tarja::before,.tarja::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#8A6A4F55,transparent)}
-.tarja span{font-family:"Playfair Display";font-size:15px;letter-spacing:.04em;color:var(--tinta)}
-.stk{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.stk div{background:var(--off);border-radius:16px;padding:14px}.stk small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--marrom)}.stk b{display:block;font-size:20px;margin-top:6px;font-weight:600}
-.line{display:grid;grid-template-columns:1fr 84px 36px;gap:8px;align-items:end}
-.line.t{grid-template-columns:1fr 96px 70px 36px}
-.line .rm{width:36px;height:44px;border-radius:12px;background:#8A6A4F14;color:var(--alerta);padding:0}
-.pill.cx{background:#3E322A14;color:var(--marrom);text-decoration:line-through}
-textarea{font:inherit;width:100%;padding:12px 14px;border-radius:var(--r-inner);border:1px solid #8A6A4F33;background:var(--off);color:var(--tinta);outline:none;resize:vertical}
-textarea:focus{border-color:var(--roxo2)}
+/* Barra de vidro fixa: filtros · abas · sacola */
+.bar{position:sticky;top:10px;z-index:8;display:flex;align-items:center;gap:6px;margin:14px auto;padding:6px;border-radius:999px;width:min(560px,calc(100% - 20px));
+  background:#FAF7F2b8;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid #ffffffb3;box-shadow:0 10px 30px #8A6A4F26}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}
+.ib:hover{background:var(--off)}
+.ib svg{width:22px;height:22px;stroke:var(--marrom);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--roxo);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center;padding:0 4px}
+.badge:empty{display:none}
+.seg{flex:1;display:flex;gap:2px;justify-content:center}
+.seg button{padding:10px 18px;border-radius:999px;color:var(--marrom);font-weight:500}
+.seg button.on{background:var(--off);color:var(--roxo);font-weight:600;box-shadow:0 2px 8px #8A6A4F26}
+/* Chips de filtros ativos */
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:0 12px;margin-bottom:10px}
+.chips:empty{display:none}
+.chip{background:var(--off);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--marrom);display:flex;gap:6px;align-items:center}
+.chip b{font-weight:600;color:var(--roxo)}
+.count{text-align:center;font-size:12px;color:var(--marrom);margin-bottom:10px}
+.count:empty{display:none}
+/* Grade com cartões concêntricos */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;max-width:1100px;margin:0 auto;padding:0 12px 110px}
+.card{background:var(--off);border-radius:var(--r-outer);padding:var(--pad);cursor:pointer;transition:transform .2s;text-align:left;display:block;width:100%}
+.card:active{transform:scale(.98)}
+.ph{aspect-ratio:4/5;border-radius:var(--r-mid);overflow:hidden;position:relative;background:linear-gradient(160deg,var(--off),var(--bege2))}
+.gal .track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.gal .track::-webkit-scrollbar{display:none}
+.gal .track img{flex:0 0 100%;scroll-snap-align:center}
+.gdots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:4px;padding:6px 10px;border-radius:999px;background:#FAF7F2b3;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.gdots button{width:7px;height:7px;border-radius:999px;background:#8A6A4F55;padding:0;transition:width .25s,background .25s}
+.gdots button.on{width:18px;background:var(--roxo)}
+.nfotos{position:absolute;right:8px;bottom:8px;font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--tinta);background:#FAF7F2cc;padding:3px 8px;border-radius:999px}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .ini{position:absolute;inset:0;display:grid;place-items:center;font-family:"Playfair Display";font-size:56px;color:#C9A24B88}
+.tag{position:absolute;left:8px;top:8px;background:#FAF7F2e6;color:var(--marrom);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
+.tag.last{background:var(--rosa);color:var(--alerta2)}
+.card h3{font-weight:500;font-size:14px;margin:10px 6px 2px}
+.card small{display:block;color:var(--marrom);font-size:11px;margin:0 6px}
+.card b{display:block;margin:6px 6px 4px;font-size:15px;font-weight:600}
+.sold{opacity:.55}
+.empty{grid-column:1/-1;text-align:center;color:var(--marrom);padding:40px 0;line-height:1.7}
+/* Painéis laterais: filtros (esquerda) e sacola (direita) */
+.scrim{position:fixed;inset:0;background:#3E322A55;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.scrim.show{opacity:1;pointer-events:auto}
+.side{position:fixed;top:0;bottom:0;width:min(360px,88vw);background:var(--off);z-index:21;transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.side.left{left:0;transform:translateX(-105%);border-radius:0 32px 32px 0}
+.side.right{right:0;transform:translateX(105%);border-radius:32px 0 0 32px}
+.side.show{transform:none}
+.side header{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 10px}
+.side h2{font-family:"Playfair Display";font-weight:500;font-size:24px;color:var(--marrom)}
+.side .body{flex:1;overflow:auto;padding:0 20px 20px}
+.side footer{padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid #8A6A4F1f;display:grid;gap:8px}
+.side footer:empty{display:none}
+.grp{padding:14px 0;border-bottom:1px solid #8A6A4F1a}
+.grp h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--marrom);font-weight:500;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{padding:8px 14px;border-radius:999px;background:var(--bege);color:var(--tinta);font-size:13px}
+.opt.on{background:var(--roxo);color:#fff}
+.x{width:36px;height:36px;border-radius:50%;background:var(--bege);font-size:16px}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;padding:15px;border-radius:999px;background:var(--roxo);color:#fff;font-weight:600;text-decoration:none}
+.btn.ghost{background:var(--bege);color:var(--tinta)}
+/* Itens da sacola */
+.li{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #8A6A4F1a}
+.li .ph{aspect-ratio:1;border-radius:14px}.li .ph .ini{font-size:22px}
+.li h5{font-size:13px;font-weight:500}.li small{color:var(--marrom);font-size:11px;display:block}
+.qty{display:flex;align-items:center;gap:4px;background:var(--bege);border-radius:999px;padding:2px;flex:none}
+.qty button{width:30px;height:30px;border-radius:50%;font-size:16px}.qty span{min-width:18px;text-align:center;font-weight:600}
+.tot{display:flex;justify-content:space-between;font-size:16px;font-weight:600}
+input{font:inherit;font-size:16px;width:100%;padding:12px 14px;border-radius:16px;border:1px solid #8A6A4F33;background:#fff;color:var(--tinta);outline:none}
+.hint{font-size:11px;color:var(--marrom);line-height:1.6}
+/* Ficha da peça */
+dialog{outline:none;border:0;padding:0;background:transparent;max-width:100vw;margin:auto auto 0;width:min(520px,100%)}
+dialog::backdrop{background:#3E322A55;backdrop-filter:blur(4px)}
+.sheet{color:var(--tinta);max-height:92vh;overflow:auto;background:var(--off);border-radius:32px 32px 0 0;padding:14px 14px calc(22px + env(safe-area-inset-bottom))}
+.sheet .ph{border-radius:22px;aspect-ratio:auto;height:min(46vh,110vw)}
+.sheet h2{font-family:"Playfair Display";font-weight:500;font-size:24px;margin:14px 4px 2px}
+.sheet .mat{color:var(--marrom);margin:0 4px}
+.sheet .price{font-size:22px;font-weight:600;margin:10px 4px}
+.sheet .grp{border:0;padding:6px 4px}
+.sheet .row{display:flex;gap:8px;align-items:center;margin-top:12px}
+.close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;font-size:16px;color:var(--tinta);background:#FAF7F2cc;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* Barra flutuante da sacola */
+.bagbar{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,160%);width:min(420px,calc(100% - 32px));z-index:9;transition:transform .3s;box-shadow:0 10px 30px #73528F55}
+.bagbar.show{transform:translate(-50%,0)}
+/* Contatos */
+.contacts{max-width:520px;margin:0 auto;padding:0 12px 40px;display:grid;gap:12px}
+.cc{background:var(--bege2);border-radius:var(--r-outer);padding:var(--pad)}
+.cc .in{display:flex;gap:14px;align-items:center;background:var(--off);border-radius:var(--r-mid);padding:16px;text-decoration:none;color:var(--tinta)}
+.cc .ic{width:44px;height:44px;border-radius:50%;background:var(--bege);display:grid;place-items:center;flex:none}
+.cc .ic svg{width:22px;height:22px;stroke:var(--roxo);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cc small{display:block;color:var(--marrom);font-size:11px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+.cc b{font-weight:600}
 .view{display:none}.view.on{display:block}
-.only-gestao{} body.vendedor .only-gestao{display:none!important}
-.sign{font-size:11px;color:var(--marrom);text-align:center;margin-top:28px}
-dialog{border:0;padding:0;background:transparent;color:inherit}
-dialog::backdrop{background:#3E322A40;backdrop-filter:blur(4px)}
-dialog .m{width:min(460px,94vw);border-radius:var(--r-outer);padding:24px;max-height:90vh;overflow:auto}
-dialog form{display:grid;gap:10px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
-.sum{background:var(--bege2);border-radius:var(--r-inner);padding:10px 14px;font-size:13px}
-
-/* ================= Responsivo: celular primeiro, iPad e PC =================
-   Alvos testados: iPhone SE (375), iPhone 13/14/15 (390), Galaxy S23 (360), Galaxy A54 (412), iPad (768/820), PC. */
-nav.tab{scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
-nav.tab::-webkit-scrollbar{display:none}
-nav.tab button{scroll-snap-align:center}
-.shell{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
-button,.dots{min-height:40px}
-@media (max-width:1024px){
-  .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-}
-.sw{min-height:0!important}
-@media (max-width:640px){
-  body{font-size:14px}
-  .shell{padding:12px 12px calc(28px + env(safe-area-inset-bottom))}
-  header{margin-bottom:12px}
-  .lyam-logo.hdr{width:96px;height:54px}
-  .who span{display:none}
-  nav.tab{width:auto;max-width:none;margin:0 -12px 16px;border-radius:0;padding:6px 12px;top:0;
-    border-left:0;border-right:0;justify-content:flex-start}
-  nav.tab button{padding:9px 14px}
-  h1{font-size:24px;margin:2px 2px 12px}
-  h2{font-size:17px;margin:4px 4px 10px}
-  /* KPIs em 2 colunas, compactos */
-  .kpis{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-  .card{--pad:8px;--r-outer:22px}
-  .card .inner{padding:12px}
-  .kpi b{font-size:18px}
-  .kpi small{font-size:10px;letter-spacing:.08em}
-  .grid2{gap:8px}
-  .bars{height:120px;gap:6px}
-  /* Inputs com 16px: o iPhone não dá zoom ao tocar */
-  input,select,textarea{font-size:16px;padding:11px 12px}
-  .toolbar{gap:8px}
-  .toolbar input{flex:1 1 100%;min-width:0}
-  .toolbar button,.toolbar label{flex:1 1 auto}
-  /* Tabelas viram cartões empilhados (rótulo à esquerda, valor à direita) */
-  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
-  table.stack tr:first-child{display:none}
-  table.stack tr{padding:10px 2px;border-top:1px solid #8A6A4F1a}
-  table.stack tr:nth-child(2){border-top:0}
-  table.stack td{border:0;padding:2px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right;min-height:26px}
-  table.stack td::before{content:attr(data-label);color:var(--marrom);font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:left;flex:none}
-  table.stack td:empty{display:none}
-  table.stack td[data-label=""]::before{content:none}
-  table.stack td[data-label=""]{justify-content:flex-end}
-  table.stack td .thumb{width:56px;height:56px}
-  /* Diálogos viram folha inferior (padrão iOS/Android) */
-  dialog{margin:auto 0 0;max-width:100vw;width:100vw}
-  dialog .m,dialog .m.rec{width:100vw!important;max-height:92vh;border-radius:28px 28px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
-  .two{grid-template-columns:1fr 1fr;gap:8px}
-  .line,.line.t{grid-template-columns:1fr 1fr 44px}
-  .line>label:first-child{grid-column:1/-1}
-  .line:not(.t)>label:nth-child(2){grid-column:1/3}
-  .line .rm{width:44px}
-  .row{position:sticky;bottom:-20px;background:inherit;padding-top:8px}
-  .row button{flex:1}
-  .adduser{grid-template-columns:1fr 1fr}
-  .adduser input:first-child{grid-column:1/-1}
-  .recbtns{grid-template-columns:1fr 1fr}
-  .menu{min-width:220px}
-  .menu button{padding:13px 12px}
-  #login .box{padding:28px 18px}
-  .brandimg{width:150px;height:150px;border-radius:34px}
-  .pad{grid-template-columns:repeat(3,72px);gap:14px}
-  .pad button{height:72px}
-  .toast{bottom:calc(20px + env(safe-area-inset-bottom))}
-}
-/* iPhone 16 (393) e 17 Pro Max (440): mais respiro e indicadores maiores */
-@media (min-width:390px) and (max-width:640px){ .kpi b{font-size:20px} .shell{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))} nav.tab{margin:0 -16px 16px;padding:6px 16px} }
-@media (min-width:430px) and (max-width:640px){ .kpis{gap:10px} .card .inner{padding:14px} h1{font-size:26px} }
-/* iPad em pé (744–834) e deitado / iPad Pro (até 1366) */
-@media (min-width:641px) and (max-width:1366px){ .shell{padding:18px 22px 40px} nav.tab{max-width:calc(100vw - 44px);overflow-x:auto} input,select,textarea{font-size:16px} dialog .m{max-height:86vh;overflow:auto} }
-@media (min-width:641px) and (max-width:900px){ .grid2{grid-template-columns:1fr} .kpis{grid-template-columns:repeat(3,1fr)} }
-@supports(padding:env(safe-area-inset-top)){ body{padding-top:env(safe-area-inset-top)} nav.tab{top:calc(env(safe-area-inset-top) + 6px)} }
-@media (max-width:360px){ .kpi b{font-size:16px} nav.tab button{padding:9px 11px} }
-/* Ícones de traço (máscara CSS na cor do texto) no lugar de emoji */
-.i{display:inline-block;flex:none;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
-.i:only-child{margin-right:0}
-.i-search{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%227%22/%3E%3Cpath d=%22M16.5 16.5L21 21%22/%3E%3C/svg%3E")}
-.i-plus{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 5v14M5 12h14%22/%3E%3C/svg%3E")}
-.i-link{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1%22/%3E%3C/svg%3E")}
-.i-eye{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E")}
-.i-eyeoff{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z%22/%3E%3Cpath d=%22M4 4l16 16%22/%3E%3C/svg%3E")}
-.i-inbox{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 13h4l1.5 3h5l1.5-3h4M4 13l2-8h12l2 8v6H4zM12 4v7M9 8l3 3 3-3%22/%3E%3C/svg%3E")}
-.i-clip{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 3h6v3H9zM8 4.5H5V21h14V4.5h-3M9 13l2 2 4-4%22/%3E%3C/svg%3E")}
-.i-receipt{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6%22/%3E%3C/svg%3E")}
-.i-trash{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13%22/%3E%3C/svg%3E")}
-.i-pencil{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3%22/%3E%3C/svg%3E")}
-.i-key{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%228%22 cy=%2215%22 r=%224%22/%3E%3Cpath d=%22M11 12l9-9M17 6l3 3%22/%3E%3C/svg%3E")}
-.i-mail{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6h18v12H3zM3 7l9 6 9-6%22/%3E%3C/svg%3E")}
-.i-undo{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3%22/%3E%3C/svg%3E")}
-.i-user{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21a8 8 0 0 1 16 0%22/%3E%3C/svg%3E")}
-.i-camera{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 8h3l2-3h6l2 3h3v11H4z%22/%3E%3Ccircle cx=%2212%22 cy=%2213%22 r=%223.5%22/%3E%3C/svg%3E")}
-.i-gift{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C10 3 6 4 8 7M12 7c2-4 6-3 4 0%22/%3E%3C/svg%3E")}
-.i-chat{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 5h16v11H9l-5 4z%22/%3E%3C/svg%3E")}
-.i-star{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.8l-5.3 2.6 1.2-6-4.5-4.1 6-.7z%22/%3E%3C/svg%3E")}
-.i-box{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10%22/%3E%3C/svg%3E")}
-.i-filter{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 7h10M18 7h2M4 17h4M12 17h8%22/%3E%3Ccircle cx=%2216%22 cy=%227%22 r=%222%22/%3E%3Ccircle cx=%2210%22 cy=%2217%22 r=%222%22/%3E%3C/svg%3E")}
-/* Botão flutuante de venda (celular/iPad, fora do Painel) */
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;padding:14px 22px;min-height:52px;font-size:16px;box-shadow:0 10px 26px #3E322A40;display:none;align-items:center}
-body.logado:not([data-aba=painel]):not([data-aba=vendas]) .fab{display:inline-flex}@media(min-width:900px){body.logado .fab{display:none!important}}
-/* Escolha do WhatsApp */
-.wach{display:grid;gap:10px;margin:6px 0 14px}.wach button{min-height:52px;font-size:16px;display:flex;align-items:center;justify-content:center}.walemb{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--tinta);margin-bottom:12px}.walemb input{width:22px;height:22px;accent-color:var(--roxo)}
-#waPref{margin-top:18px}#waPref .link{min-height:0;padding:0 4px;font-size:13px;display:inline}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--tinta);color:var(--off);padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.show{opacity:1}
+.sign{text-align:center;color:var(--marrom);font-size:11px;padding-bottom:24px}
+*{-webkit-tap-highlight-color:transparent}
+button,a,[onclick],summary,label,select{transition:background-color .15s,color .15s,border-color .15s}
+button:active,a:active,[onclick]:active,summary:active,select:active,.clk{background-color:var(--toque-bg)!important;color:var(--toque-tx)!important;border-color:var(--toque)!important}
+/* iPad e PC: mesmas proporções do CRM */
+@media (min-width:641px){ .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding:0 22px 110px} .card h3{font-size:16px} .card small{font-size:13px} .card b{font-size:17px} .bar{width:min(640px,calc(100% - 44px))} .bar button{font-size:15px} }
+@media (min-width:641px) and (max-width:900px){ .grid{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:360px){ .grid{gap:8px;padding:0 8px 110px} .card h3{font-size:13px} }
+@supports(padding:env(safe-area-inset-top)){ .bar{top:calc(env(safe-area-inset-top) + 10px)} }
+.pr s{color:var(--marrom);font-weight:400;font-size:.8em;margin-right:4px}
+.espintro{text-align:center;max-width:520px;margin:4px auto 14px;padding:0 20px}.espintro h2{font-family:"Playfair Display";font-weight:500;font-size:24px;margin:0;color:var(--roxo)}
+.espintro p{margin:6px 0 0;color:var(--marrom);font-size:14px}
+.seg button{white-space:nowrap}
+@media (max-width:480px){.seg{gap:0}.seg button{padding:10px 8px;font-size:13.5px}}
+@media (max-width:380px){.seg button{padding:10px 6px;font-size:12.5px}}
+.tag.esp{background:#F4E9CF;color:var(--ouro-tx)}
+/* Leis de UX */
+.tamfalta{outline:2px solid var(--alerta2);outline-offset:6px;border-radius:14px;animation:tremer .3s}@keyframes tremer{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.fim{text-align:center;padding:28px 18px}.fim .okc svg{width:56px;height:56px;fill:none;stroke:var(--roxo);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.fim h2{margin:8px 0}.fim p{color:var(--marrom);line-height:1.5;margin:0 0 18px}
+.mat.fimficha{margin-top:16px;font-size:13px}.duvida{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--marrom);font-size:14px;margin-top:4px}
+.toast{white-space:nowrap}
 /* ===== Auditoria de design 2026-12-21 (DESIGN.md · docs/AUDITORIA-DESIGN.md) ===== */
-/* Passe 1 · hierarquia */
-.hi{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}.hi h1{margin-bottom:0}
-.novaV{min-height:48px;padding:12px 22px;font-size:15px;display:inline-flex;align-items:center;box-shadow:0 8px 20px #73528F40}
-.kpi.big b{font-size:34px;letter-spacing:-.01em}.kpi.big small{font-size:14px;color:var(--tinta)}
-.kpi.aviso b{color:var(--alerta)}
-.mob{display:none}
-/* Passe 2 · tipografia: nada abaixo de 13 px; rótulos em sentença (sem maiúsculas espaçadas) */
-.preco s{font-size:13px}
-.kpi small,.stk small,th,.th,table.stack td::before{text-transform:none!important;letter-spacing:0!important}
-.kpi small,.stk small{font-size:13px}th,.th{font-size:13px}
-label,.who,.err,.note,.sign,.tchip small,.invrow small,.bars div span,.chip,.ehead b{font-size:13px}
-.esp,.fotos .capa{font-size:12px;letter-spacing:0;text-transform:none}.toast{font-size:14px}
-/* Passe 4 · comportamento: toque de 44 px, foco visível, menos movimento */
-nav.tab button,.primary,.ghost,.link,.cmode button,.menu button,.dots{min-height:44px}.dots{min-width:44px}
-.link{display:inline-flex;align-items:center}
-.sw::before,.pdel::before,.tchip .tx::before,.fotos button::before,.invctl .qty button::before{content:"";position:absolute;inset:-9px}
-.tchip .tx,.invctl .qty button{position:relative}
-#v-manut .card>h2{min-height:44px;padding-top:6px}
+/* Tipografia: nada abaixo de 12 px em selo e 13 px em texto; sem maiúsculas espaçadas */
+.tag,.nfotos,.grp h4,.cc small{text-transform:none!important;letter-spacing:0!important}
+.tag,.nfotos{font-size:12px}.pr s{font-size:13px}.badge{font-size:12px}
+.card small,.chip,.count,.grp h4,.li small,.hint,.cc small,.sign{font-size:13px}.li h5{font-size:14px}
+/* Toque de 44 px */
+.ib{width:44px;height:44px}.seg button{min-height:44px}.opt{min-height:44px;padding:11px 16px}
+.x,.close{width:44px;height:44px}
+.qty button{position:relative}.qty button::before,.gdots button::before{content:"";position:absolute;inset:-8px}.gdots button{position:relative}
+/* Foco visível e menos movimento */
 :focus-visible{outline:2px solid var(--roxo);outline-offset:2px}
-.sync{font-style:normal;font-size:13px;color:var(--marrom);opacity:0;transition:opacity .3s}.sync.on{opacity:1}.sync.err{color:var(--alerta)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media (max-width:640px){
-  .kpi small{font-size:13px}.kpi b{font-size:20px}.kpi.big b{font-size:26px}.kpi.big small{font-size:13px}
-  .hi .novaV{width:100%;justify-content:center}
-  table.stack td::before{font-size:13px}
-  /* Abas: esmaece a borda direita para mostrar que há mais abas */
-  nav.tab{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
-  nav.tab button:last-child{margin-right:40px}
-  /* Estoque compacto: foto à esquerda; nome, preço e quantidade; o resto no ⋯ */
-  #stockt tr:not(:first-child){display:grid;grid-template-columns:56px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center}
-  #stockt td{padding:0;min-height:0;justify-content:flex-start;text-align:left}
-  #stockt td::before{content:none}
-  #stockt td:first-child{grid-row:1/4}
-  #stockt td[data-label="SKU"],#stockt td[data-label="Material"],#stockt td[data-label="Custo"],#stockt td[data-label="Margem"]{display:none}
-  #stockt td[data-label="Peça"]{grid-column:2;font-weight:600;display:block}
-  #stockt .mob{display:block;font-weight:400;font-size:13px;color:var(--marrom);margin-top:2px}
-  #stockt td[data-label="Preço"]{grid-column:2}
-  #stockt td[data-label="Qtd"]{grid-column:2;gap:6px}#stockt td[data-label="Qtd"]::before{content:"Qtd";font-size:13px;color:var(--marrom)}
-  #stockt td[data-label="Catálogo"]{grid-column:3;grid-row:1;justify-content:flex-end}
-  #stockt td:last-child{grid-column:3;grid-row:3;justify-content:flex-end}
-}
 
-/* Computador e tablet: pop-ups centralizados ocupando o máximo da tela */
+/* Computador e tablet: ficha da peça centralizada, foto à esquerda e detalhes à direita */
 @media (min-width:641px){
-  dialog[open]{position:fixed;inset:0;margin:auto;max-width:none;max-height:none;border-radius:var(--r-outer)}
-  dialog .m{width:min(1100px,94vw)!important;max-height:92vh!important;overflow:auto;padding:28px 32px}
-  dialog .m.rec{width:min(720px,94vw)!important}
+  dialog[open]{position:fixed;inset:0;margin:auto;width:min(1100px,94vw);max-height:92vh}
+  .sheet{border-radius:32px;max-height:92vh;padding:22px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;align-content:start}
+  .sheet:has(>div:first-child .ph)>*{grid-column:2}
+  .sheet:has(>div:first-child .ph)>div:first-child{grid-column:1;grid-row:1/span 30;align-self:start;position:sticky;top:0}
+  .sheet>div:first-child .ph{height:min(80vh,560px)}
+  .sheet:not(:has(>div:first-child .ph)){display:block;max-width:640px;margin:auto}
 }
 </style>
 </head>
 <body>
+<header class="hero"><div class="lyam-logo logo" role="img" aria-label="Lyam Jóias"></div></header>
 
-<section id="login">
-  <div class="box glass">
-    <div class="brandimg lyam-logo" data-tile="1" role="img" aria-label="Lyam Jóias"></div>
-    <div class="pinrow"><div class="pin" id="dots"></div><button class="pdel" aria-label="Apagar" onclick="key('⌫');"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg></button></div>
-    <div class="err" id="err"></div>
-    <div class="pad" id="pad"></div>
-  </div>
+<nav class="bar">
+  <button class="ib" id="btnF" aria-label="Filtrar" title="Filtrar" onclick="openSide('f')"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="badge" id="fCount"></span></button>
+  <div class="seg"><button class="on" data-v="pecas" onclick="tab('pecas')">Peças</button><button data-v="especial" onclick="tab('especial')">Seleção Especial</button><button data-v="contatos" onclick="tab('contatos')">Contatos</button></div>
+  <button class="ib" aria-label="Sacola" onclick="openSide('b')"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="bCount"></span></button>
+</nav>
+
+<section class="view on" id="v-pecas">
+  <div class="espintro" id="espIntro" style="display:none"><h2>Seleção Especial</h2><p>Peças escolhidas com valores exclusivos, por tempo limitado.</p></div>
+  <div class="chips" id="chips"></div>
+  <p class="count" id="count"></p>
+  <main class="grid" id="grid"></main>
 </section>
 
-<section id="app">
- <div class="shell">
-  <header>
-    <div class="lyam-logo hdr" data-color="#73528F" data-crop="1" role="img" aria-label="Lyam Jóias"></div>
-    <div class="who"><em id="syncSt" class="sync" aria-live="polite"></em><span id="whoName"></span><button class="ghost" onclick="logout()">Sair</button></div>
-  </header>
-  <nav class="tab glass">
-  <button class="on" data-v="painel">Painel</button>
-  <button data-v="vendas">Vendas</button>
-  <button data-v="receber">A receber</button>
-  <button data-v="estoque">Estoque</button>
-  <button data-v="inv" class="only-gestao">Inventário</button>
-  <button data-v="clientes">Clientes</button>
-  <button data-v="comis">Comissões</button>
-  <button data-v="relat" class="only-gestao">Relatórios</button>
-  <button data-v="manut" class="only-gestao">Manutenção</button>
- </nav>
-
-  <div class="view on" id="v-painel">
-    <div class="hi"><h1 class="display">Olá,<span class="nome" id="hello"></span></h1><button class="primary novaV" onclick="openSale()"><i class="i i-plus"></i>Nova venda</button></div>
-    <div class="tarja"><span>Vendas</span></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="tarja" id="tarjaEst"><span>Estoque</span></div>
-    <div class="kpis" id="stkv"></div>
-    <div class="grid2">
-      <div class="card"><h2>Estoque baixo</h2><div class="inner"><table id="lowt"></table></div></div>
-      <div class="card"><h2>Aniversariantes do mês</h2><div class="inner"><table id="anivt"></table></div></div>
-    </div>
+<section class="view" id="v-contatos">
+  <div class="contacts">
+    <div class="cc"><a class="in" id="cWa" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z"/></svg></span><span><small>WhatsApp</small><b id="cWaN">—</b></span></a></div>
+    <div class="cc"><a class="in" href="https://www.instagram.com/lyamjoias" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.6" cy="7.4" r=".6"/></svg></span><span><small>Instagram</small><b>@lyamjoias</b></span></a></div>
+    <div class="cc"><div class="in"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M3 8v8l9 4 9-4V8"/></svg></span><span><small>Entregas</small><b>São José dos Campos · Jacareí · Taubaté · Caçapava</b></span></div></div>
+    <div class="cc"><div class="in"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></span><span><small>Pagamento</small><b>Pix, cartão ou parcelado direto com a Lyam</b></span></div></div>
   </div>
-
-  <div class="view" id="v-vendas">
-    <div class="toolbar"><input placeholder="Buscar cliente ou peça" oninput="renderSales(this.value)"><button class="primary" onclick="openSale()">+ Nova venda</button></div>
-    <div class="card"><div class="inner"><table id="salest"></table></div></div>
-  </div>
-
-  <div class="view" id="v-receber">
-    <div class="kpis" id="kpisR"></div>
-    <div class="card"><div class="inner"><table id="parct"></table></div></div>
-  </div>
-
-  <div class="view" id="v-estoque">
-    <div class="toolbar"><input placeholder="Buscar peça, SKU ou material" oninput="renderStock(this.value)"><button class="ghost" onclick="copyLink()"><i class="i i-link"></i>Link do catálogo</button><button class="ghost" onclick="window.open(catLink())">Ver catálogo</button><button class="ghost only-gestao" onclick="openEnt()"><i class="i i-inbox"></i>Entrada de mercadoria</button><button class="ghost only-gestao" onclick="goTab('inv')"><i class="i i-clip"></i>Fazer inventário</button><button class="primary only-gestao" onclick="openItem()">+ Nova peça</button></div>
-    <div class="card"><div class="inner"><table id="stockt"></table></div></div>
-  </div>
-
-  <div class="view" id="v-inv">
-    <div class="card"><h2>Inventário</h2><div class="inner">
-      <p class="invhow">Conte as peças da loja e ajuste o número de cada uma com − e +. Se bater com o sistema, fica ✓. No fim, toque em <b>Finalizar inventário</b>: o estoque é corrigido e a data fica registrada. Dá para parar e continuar depois.</p>
-      <div class="invsum" id="invSum"></div>
-      <input id="invQ" placeholder="Procurar peça por nome ou SKU" oninput="renderInv()">
-      <div id="invList" class="invlist"></div>
-      <div class="row" style="margin-top:14px"><button class="ghost" onclick="invReset()">Recomeçar</button><button class="primary" onclick="invFinish()">Finalizar inventário</button></div>
-    </div></div>
-    <div class="card" style="margin-top:12px"><h2>Inventários anteriores</h2><div class="inner"><table id="invHistT"></table></div></div>
-  </div>
-
-  <div class="view" id="v-clientes">
-    <div class="toolbar"><input placeholder="Buscar cliente" oninput="renderClients(this.value)"><button class="primary" onclick="openCli()">+ Nova cliente</button></div>
-    <div class="card"><div class="inner"><table id="clit"></table></div></div>
-  </div>
-  <div class="view" id="v-comis">
-    <div class="toolbar">
-      <label style="display:flex;flex-direction:row;align-items:center;gap:10px">Mês<input id="cMes" type="month" style="width:auto" onchange="renderCom()"></label>
-      <label class="only-gestao" style="display:flex;flex-direction:row;align-items:center;gap:10px">Vendedora<select id="cVend" style="width:auto" onchange="renderCom()"></select></label>
-    </div>
-    <div class="kpis" id="kpisCom"></div>
-    <div class="card"><h2 id="cTit">Balanço do mês</h2><div class="inner">
-      <table id="balt"></table>
-      <p class="note" style="text-align:left" id="balNote"></p>
-      <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
-        <button class="primary only-gestao" id="btnPagar" onclick="pagarCom()">Registrar repasse recebido</button>
-        <button class="ghost" onclick="copyCom()">Copiar resumo</button>
-      </div>
-    </div></div>
-    <p class="note" style="text-align:left">Uso interno da loja: custo, lucro e comissão nunca aparecem no catálogo nem no comprovante da cliente.</p>
-  </div>
-  <div class="view" id="v-relat">
-    <div class="toolbar"><label style="flex-direction:row;align-items:center;gap:10px;display:flex">Mês<input id="rMes" type="month" style="width:auto" onchange="renderRel()"></label></div>
-    <div class="kpis" id="kpisRel"></div>
-    <div class="grid2">
-      <div class="card"><h2>Comissão das revendedoras</h2><div class="inner"><table id="comt"></table><p class="note" id="comNote" style="text-align:left"></p></div></div>
-      <div class="card"><h2>Peças mais vendidas</h2><div class="inner"><table id="topt"></table></div></div>
-    </div>
-    <div class="card" style="margin-top:12px"><h2>Entradas de mercadoria</h2><div class="inner"><table id="entt"></table></div></div>
-  </div>
-  <div class="view" id="v-manut">
-    <div class="grid2">
-      <div class="card"><h2>Usuários</h2><div class="inner">
-        <table id="usert"></table>
-        <form class="adduser" onsubmit="addUser(event)">
-          <input id="uNome" placeholder="Nome" required>
-          <input id="uEmail" type="email" placeholder="E-mail Google (Gmail)" autocomplete="off" required>
-          <select id="uPerfil"><option value="vendedor">Vendedora</option><option value="dona">Dona</option><option value="admin">Admin</option></select>
-          <input id="uPin" placeholder="PIN (4 números)" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
-          <button class="primary">Criar</button>
-        </form>
-        <p class="note" style="margin:10px 0 0;text-align:left">Dona e admin: o e-mail recebe acesso à planilha automaticamente (precisa ser conta Google) e perde ao ser excluído. Vendedora entra só pelo PIN e nunca recebe a planilha, assim custo e comissão ficam protegidos.</p></div></div>
-      <div class="card"><h2>Peças · materiais e categorias</h2><div class="inner">
-        <h4 class="th">Materiais</h4><div class="tlist" id="matList"></div>
-        <form class="tadd" onsubmit="event.preventDefault();taxAdd('mats',this.v)"><input name="v" placeholder="Novo material (ex.: Aço inox)"><button class="primary">Adicionar</button></form>
-        <h4 class="th" style="margin-top:18px">Categorias do catálogo</h4><div class="tlist" id="grpList"></div>
-        <form class="tadd" onsubmit="event.preventDefault();taxAdd('grps',this.v)"><input name="v" placeholder="Nova categoria (ex.: Tornozeleiras)"><button class="primary">Adicionar</button></form>
-        <p class="note" style="margin:10px 0 0;text-align:left">Toque no nome para renomear (as peças são atualizadas juntas). O número mostra quantas peças usam. Só dá para remover o que nenhuma peça usa.</p>
-      </div></div>
-      <div class="card"><h2>WhatsApp do catálogo</h2><div class="inner">
-        <form onsubmit="saveWhats(event)" style="display:grid;gap:10px">
-          <label>Número com DDD (só números)<input id="cfgWhats" inputmode="numeric" placeholder="12 99999-9999" required></label>
-          <button class="primary">Salvar número</button>
-          <p class="note" id="waTest" style="margin:0"></p>
-        </form></div></div>
-    </div>
-    <div class="grid2" style="margin-top:12px">
-      <div class="card"><h2>Regra de comissão</h2><div class="inner">
-        <form onsubmit="saveCom(event)" style="display:grid;gap:10px">
-          <label>Como descontar o valor base<select id="cfgBase" onchange="cfgInvWrap.style.display=this.value==='pct'?'':'none'"><option value="custo">Custo de cada peça (padrão)</option><option value="pct">Percentual fixo da venda</option></select></label>
-          <div class="two"><label id="cfgInvWrap">Investimento (% da venda)<input id="cfgInv" type="number" min="0" max="100" step="0.1" required></label>
-          <label>Parte da revendedora no lucro (%)<input id="cfgParte" type="number" min="0" max="100" step="0.1" required></label></div>
-          <label>Chave Pix da loja (para os repasses)<input id="cfgPix" placeholder="CPF, celular, e-mail ou chave aleatória"></label>
-          <button class="primary">Salvar regra</button>
-          <p class="note" id="comEx" style="margin:0;text-align:left"></p>
-        </form></div></div>
-      <div class="card" style="grid-column:1/-1"><h2>Mensagens do WhatsApp</h2><div class="inner">
-        <form onsubmit="saveMsgs(event)" style="display:grid;gap:12px">
-          <label>Aniversário<textarea id="mAniv" rows="3"></textarea></label>
-          <label>Lembrete de parcela (antes de vencer)<textarea id="mLemb" rows="3"></textarea></label>
-          <label>Parcela em atraso<textarea id="mAtr" rows="3"></textarea></label>
-          <p class="note" style="margin:0;text-align:left">Campos automáticos: {nome} = primeiro nome da cliente · {parcela} = ex.: 1/3 · {valor} = valor da parcela · {vencimento} = data de vencimento.</p>
-          <div class="row" style="justify-content:flex-start"><button class="primary">Salvar mensagens</button><button type="button" class="ghost" onclick="resetMsgs()">Restaurar textos padrão</button></div>
-        </form></div></div>
-      <div class="card"><h2>Backup</h2><div class="inner" style="display:grid;gap:10px">
-        <p class="note" style="margin:0;text-align:left">Baixa uma cópia de todos os dados (peças, vendas, clientes, parcelas, usuários). Na versão final, a planilha também é copiada sozinha todo dia para a pasta Lyam-Backups no Drive.</p>
-        <button class="primary" onclick="backupDown()">Baixar backup</button>
-        <label class="ghost" style="text-align:center;padding:10px;border-radius:999px;background:#8A6A4F14;font-weight:600;color:var(--tinta);cursor:pointer">Restaurar backup<input type="file" accept="application/json" onchange="backupUp(this)" style="display:none"></label>
-      </div></div>
-    </div>
-  </div>
-  <p class="sign" id="waPref"></p><p class="sign">@lyamjoias</p><div class="toast" id="toast"></div>
-  <div class="menu glass" id="menu" role="menu"></div>
- </div>
-
 </section>
+<p class="sign">@lyamjoias</p>
 
-<dialog id="dSale"><div class="m glass" style="width:min(560px,94vw)"><h2>Nova venda</h2>
-  <form onsubmit="saveSale(event)">
-    <label style="margin-bottom:-4px">Cliente</label>
-    <div class="cmode"><button type="button" id="cmBusca" class="on" onclick="cliMode('busca')"><i class="i i-search"></i>Procurar cliente</button><button type="button" id="cmNova" onclick="cliMode('nova')"><i class="i i-plus"></i>Nova cliente</button></div>
-    <input type="hidden" id="sCli">
-    <div id="cliBusca" style="display:grid;gap:6px">
-      <input id="sCliQ" placeholder="Digite o nome ou WhatsApp" autocomplete="off" oninput="cliSug()" onfocus="cliSug()">
-      <div class="sug" id="sCliList"></div>
-      <div class="picked" id="sCliPick" style="display:none"></div>
-    </div>
-    <div id="cliNova" style="display:none;gap:8px">
-      <div class="two"><label>Nome<input id="nNome" autocomplete="off"></label><label>WhatsApp<input id="nWpp" type="tel"></label></div>
-      <p class="note" style="margin:0;text-align:left">A cliente fica cadastrada ao registrar a venda. Os outros dados dá para completar depois na aba Clientes.</p>
-    </div>
-    <div id="sLines" style="display:grid;gap:8px"></div>
-    <button type="button" class="ghost" onclick="addLine()">+ Adicionar peça</button>
-    <div class="two"><label>Desconto<input id="sDisc" type="number" min="0" step="0.01" value="0" oninput="saleSum()"></label>
-      <label>Tipo<select id="sDiscT" onchange="saleSum()"><option value="r">R$</option><option value="p">%</option></select></label></div>
-    <label>Vendedora<select id="sBy"></select></label>
-    <label>Pagamento<select id="sPay" onchange="saleSum()"><option>Pix</option><option>Cartão de crédito</option><option>Débito</option><option>Dinheiro</option><option>Fiado / parcelado na loja</option></select></label>
-    <div class="two" id="fiado" style="display:none"><label>Entrada (R$)<input id="sEnt" type="number" min="0" step="0.01" value="0" oninput="saleSum()"></label><label>Parcelas<select id="sN" onchange="saleSum()"></select></label></div>
-    <div class="sum" id="sSum"></div>
-    <div class="row"><button type="button" class="ghost" onclick="dSale.close()">Cancelar</button><button class="primary">Registrar</button></div>
-  </form></div></dialog>
+<button class="btn bagbar" id="bagbar" onclick="openSide('b')"></button>
 
-<dialog id="dEnt"><div class="m glass" style="width:min(560px,94vw)"><h2>Entrada de mercadoria</h2>
-  <form onsubmit="saveEnt(event)">
-    <label>Fornecedor<input id="eForn" placeholder="Ex.: Rommanel" required></label>
-    <div id="eLines" style="display:grid;gap:8px"></div>
-    <button type="button" class="ghost" onclick="addELine()">+ Adicionar peça</button>
-    <p class="note" style="margin:0;text-align:left">O custo de cada peça passa a ser a média entre o estoque atual e o lote novo.</p>
-    <div class="sum" id="eSum"></div>
-    <div class="row"><button type="button" class="ghost" onclick="dEnt.close()">Cancelar</button><button class="primary">Dar entrada</button></div>
-  </form></div></dialog>
+<div class="scrim" id="scrim" onclick="closeSide()"></div>
+<aside class="side left" id="sideF" aria-label="Filtros">
+  <header><h2>Filtros</h2><button class="x" onclick="closeSide()" aria-label="Fechar">✕</button></header>
+  <div class="body" id="fBody"></div>
+  <footer><button class="btn" id="fApply" onclick="closeSide()">Ver peças</button><button class="btn ghost" id="fClear" onclick="clearF()">Limpar filtros</button></footer>
+</aside>
+<aside class="side right" id="sideB" aria-label="Sacola">
+  <header><h2>Sacola</h2><button class="x" onclick="closeSide()" aria-label="Fechar">✕</button></header>
+  <div class="body" id="bBody"></div>
+  <footer id="bFoot"></footer>
+</aside>
 
-<dialog id="dItem"><div class="m glass"><h2 id="iTitle">Nova peça</h2>
-  <form onsubmit="saveItem(event)">
-    <label>Nome da peça<input id="iName" required></label>
-    <label>Material<select id="iCat" onchange="refShow()"></select></label>
-    <label id="iRefW">Código Rommanel · opcional<input id="iRef" placeholder="Ex.: 526817" autocomplete="off"></label>
-    <div class="two"><label>Custo (R$) · só gestão<input id="iCost" type="number" step="0.01" required></label><label>Preço de venda (R$)<input id="iPrice" type="number" step="0.01" required oninput="pmCalc('pct')"></label></div>
-    <div class="two"><label>Quantidade<input id="iQty" type="number" min="0" required></label><label>Grupo no catálogo<select id="iGrp"></select></label></div>
-    <div class="two"><label>Preço especial (R$) · opcional<input id="iPromo" type="number" step="0.01" min="0" placeholder="Vazio = sem" oninput="pmCalc('val')"></label><label>Ou desconto (%)<input id="iPromoP" type="number" step="0.1" min="0" max="99" placeholder="Opcional" oninput="pmCalc('pct')"></label></div>
-    <p class="note" style="margin:-4px 0 0;text-align:left">Com preço especial, a peça aparece na aba Seleção Especial do catálogo.</p>
-    <label>Tamanhos (separe por vírgula; vazio = tamanho único)<input id="iTam" placeholder="Ex.: 14, 16, 18 ou 40 cm, 45 cm"></label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tinta)"><input id="iVit" type="checkbox" checked style="width:auto"> Mostrar no catálogo público</label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tinta)"><input id="iEnc" type="checkbox" style="width:auto"> Sob encomenda (pode vender mesmo sem estoque)</label>
-    <label style="margin-bottom:-4px">Fotos da peça (até 6 · a primeira é a capa)</label>
-    <input id="iFoto" type="file" accept="image/*" multiple onchange="loadFoto(this)" hidden>
-    <div class="fotos" id="iPrev"></div>
-    <div class="row"><button type="button" class="ghost" onclick="dItem.close()">Cancelar</button><button class="primary">Salvar</button></div>
-  </form></div></dialog>
+<dialog id="dlg" onclick="if(event.target===this)this.close()"><div class="sheet" id="sheet"></div></dialog>
+<div class="toast" id="toast"></div>
 
-<!-- Fitts/Pareto: vender fica sempre ao alcance do polegar no celular -->
-<button class="fab primary" id="fabVenda" onclick="openSale()" aria-label="Nova venda"><i class="i i-plus"></i>Venda</button>
-<dialog id="dWa"><div class="m glass"><h2>Abrir com qual WhatsApp?</h2>
-  <div class="wach"><button class="primary" onclick="escolherWa('normal')"><i class="i i-chat"></i>WhatsApp</button><button class="primary" onclick="escolherWa('business')"><i class="i i-chat"></i>WhatsApp Business</button></div>
-  <label class="walemb"><input type="checkbox" id="waLembrar" checked> Lembrar neste celular</label>
-  <div class="row"><button type="button" class="ghost" onclick="dWa.close()">Cancelar</button></div></div></dialog>
-<dialog id="dVer"><div class="m glass"><h2 id="verTitle">O que ela vê</h2>
-  <div id="verList"></div>
-  <p class="note" style="text-align:left;margin:6px 0 0">Custo das peças, margem e comissão de outras vendedoras nunca aparecem para vendedoras.</p>
-  <div class="row"><button type="button" class="ghost" onclick="dVer.close()">Cancelar</button><button class="primary" onclick="saveVer()">Salvar</button></div></div></dialog>
-
-<dialog id="dRec"><div class="m glass rec">
-  <h2>Comprovante de compra</h2>
-  <img id="recImg" alt="Comprovante">
-  <div class="recbtns">
-    <button class="wa" id="recWaBtn" onclick="recWa()"><i class="i i-chat"></i>Enviar no WhatsApp da cliente</button>
-    <button class="primary" onclick="recShare()">Compartilhar</button>
-    <button class="ghost" onclick="recDownload()">Baixar PNG</button>
-    <button class="ghost" onclick="recPrint()">PDF / Imprimir</button>
-    <button class="ghost" onclick="dRec.close()">Fechar</button>
-  </div></div></dialog>
-<div id="printArea"></div>
-<dialog id="dCli"><div class="m glass"><h2 id="cTitle">Nova cliente</h2>
-  <form onsubmit="saveCli(event)">
-    <label>Nome<input id="cNome" required></label>
-    <div class="two"><label>Telefone<input id="cTel" type="tel"></label><label>WhatsApp<input id="cWpp" type="tel"></label></div>
-    <label>Endereço<input id="cEnd"></label>
-    <label>Aniversário<input id="cAniv" type="date"></label>
-    <div class="row"><button type="button" class="ghost" onclick="dCli.close()">Cancelar</button><button class="primary">Salvar</button></div>
-  </form></div></dialog>
-
+<script>(function(){// Catálogo fora do Google: lê as peças publicadas no Apps Script (só campos públicos, sem custo).
+var API='https://script.google.com/macros/s/AKfycbyJwJOn7SDYuoZtA_V2idjALvmVSbhFfuask-sQQGBKSPvU6SHVhCJ4CaZrboURNfNh/exec';try{var x=new XMLHttpRequest();x.open("GET",API+"?api=vitrine",false);x.withCredentials=false;x.send();if(x.status===200){var v=JSON.parse(x.responseText);var q=new URLSearchParams(location.search);v.peca=q.get("peca")||"";window.__LYAM__=v}}catch(e){window.__LYAM__={pub:[],whats:"",peca:"",erro:true}}})();</script>
 <script>
 // Armazenamento seguro: em visualizadores com sandbox (ex.: app Claude no celular) o localStorage é bloqueado.
 // Nesse caso usa memória e o protótipo continua funcionando (só não guarda entre aberturas).
-// No Google Apps Script (versão final) nada fica no navegador: só memória, e cada gravação vai para a planilha.
-const store=(()=>{const mem={};let ls=null;try{if(!(window.google&&google.script)){ls=window.localStorage;ls.setItem('_t','1');ls.removeItem('_t')}}catch(e){ls=null}
+const store=(()=>{const mem={};let ls=null;try{ls=window.localStorage;ls.setItem('_t','1');ls.removeItem('_t')}catch(e){ls=null}
   return{get:k=>{try{return ls?ls.getItem(k):(mem[k]??null)}catch(e){return mem[k]??null}},
-         set:(k,v)=>{try{ls?ls.setItem(k,v):mem[k]=v}catch(e){mem[k]=v}try{agendarSync()}catch(e){}}}})();
+         set:(k,v)=>{try{ls?ls.setItem(k,v):mem[k]=v}catch(e){mem[k]=v}}}})();
 const setHash=h=>{try{setHash(h)}catch(e){}};
 /* Logo Lyam Jóias: contorno vetorial exato da logo oficial (SVG em código, sem imagem nem fonte). */
 function lyamLogoSVG({tile=false,color='#fff',bg='#73528F',crop=false}={}){
@@ -575,652 +214,138 @@ function lyamLogoSVG({tile=false,color='#fff',bg='#73528F',crop=false}={}){
   ${tile?`<rect width="1254" height="1254" fill="${bg}"/>`:''}
   <path fill="${color}" fill-rule="evenodd" d="M708.0 895.4C703.2 893.3 701.2 891.3 698.4 885.8C694.4 877.8 693.4 869.1 695.3 857.8C697.3 846.3 699.5 839.2 704.7 828.4C709.9 817.4 722.6 796.7 730.8 785.7C739.4 774.2 739.8 773.5 741.5 764.8L742.8 757.8L738.7 758.4C725.7 760.5 718.4 761.0 708.5 760.5C680.3 758.9 651.8 753.4 626.5 744.7C619.1 742.1 598.0 733.6 578.0 725.0C537.7 707.8 521.3 702.4 500.2 699.4C480.2 696.5 461.6 697.3 437.0 702.2C410.4 707.4 386.6 719.1 368.2 736.1C362.5 741.4 353.0 752.9 353.0 754.5C353.0 755.1 356.5 757.6 360.8 759.9C381.0 771.2 385.5 780.3 375.7 790.4C368.3 798.1 358.3 798.6 348.9 791.8C342.5 787.2 340.6 781.8 341.3 770.3C341.8 761.3 341.8 761.0 339.7 760.9C331.8 760.5 322.5 762.4 313.2 766.3C303.7 770.2 301.9 769.0 308.1 762.8C314.9 756.2 324.8 752.6 337.4 752.4L347.3 752.2L351.2 746.8C356.9 739.2 362.2 733.9 372.5 725.6C391.3 710.3 404.1 703.8 427.6 697.5C449.0 691.8 461.3 690.0 479.1 690.0C512.7 690.0 530.6 695.2 599.0 724.4C634.7 739.7 651.8 744.7 685.5 749.6C708.7 752.9 738.2 752.4 742.8 748.7C743.9 747.8 744.1 743.0 743.8 724.7C743.5 703.0 743.6 701.8 745.4 700.4C750.0 697.1 755.2 699.5 756.4 705.5C756.9 708.3 757.9 730.2 758.0 741.2C758.0 745.1 758.3 746.0 759.8 746.0C763.3 745.9 769.7 742.1 776.5 736.0C780.4 732.6 787.2 726.6 791.8 722.8C796.3 719.0 800.0 715.2 800.0 714.4C800.0 712.4 803.6 705.3 806.7 701.1C809.7 697.2 815.0 694.7 818.4 695.6C822.2 696.5 822.1 698.4 818.0 703.9C813.0 710.6 811.3 718.1 813.0 725.9C814.1 731.0 817.6 736.0 819.9 736.0C822.0 736.0 827.9 729.8 830.0 725.2C835.0 714.8 834.4 705.9 828.4 701.8C824.3 699.0 824.1 696.6 827.7 694.3C831.2 692.0 838.4 692.0 843.2 694.4C847.3 696.4 849.0 700.2 849.0 707.1C849.0 717.3 864.5 721.1 878.3 714.4C883.2 712.0 884.0 711.2 884.0 708.8C884.0 704.9 887.2 702.0 891.5 702.0C895.6 702.0 895.7 702.3 896.3 715.5C896.8 725.2 898.5 730.1 902.1 732.1C906.6 734.5 917.8 730.6 923.4 724.6C925.0 722.9 928.6 717.9 931.5 713.4C937.6 704.0 946.3 696.9 954.5 694.5C959.3 693.1 960.2 693.1 963.4 694.4C968.7 696.6 967.9 698.4 960.9 700.4C955.9 701.8 953.9 703.0 949.7 707.5C941.4 716.1 934.5 729.0 938.1 729.0C940.3 729.0 945.1 725.7 951.0 720.0C956.5 714.7 962.8 711.1 966.5 711.0C967.6 711.0 971.2 712.7 974.5 714.7C981.7 719.2 986.2 719.5 993.5 715.8L998.5 713.3L998.2 708.4C998.0 705.7 998.3 702.3 998.9 700.8C1000.6 696.2 1007.1 690.0 1013.3 686.8C1027.2 679.8 1039.3 683.2 1039.3 694.1C1039.3 697.5 1037.8 699.0 1034.0 699.0C1030.7 699.0 1029.6 698.2 1027.6 694.2C1026.7 692.5 1025.5 691.0 1024.9 691.0C1022.6 691.0 1016.1 695.1 1013.2 698.5C1008.0 704.4 1009.2 708.6 1019.5 720.0C1025.0 726.1 1029.2 731.2 1031.7 734.9C1032.1 735.5 1037.7 731.6 1051.0 721.7C1062.9 712.7 1066.2 711.1 1068.6 713.1C1071.9 715.8 1068.8 719.6 1053.5 731.3C1041.1 740.8 1032.7 749.7 1030.5 755.5C1027.7 763.1 1022.6 770.5 1019.3 771.9C1015.4 773.5 1009.0 773.0 1007.7 770.9C1007.2 770.0 1007.0 768.2 1007.3 766.8C1007.9 764.5 1008.7 763.2 1015.4 753.9C1019.0 749.0 1019.9 741.3 1017.6 735.9C1016.3 732.8 1004.9 719.0 1003.0 718.2C1002.6 718.1 1000.0 719.3 997.2 721.0C989.3 726.0 978.1 726.8 968.9 723.0C964.7 721.2 962.2 722.3 955.0 728.9C946.8 736.5 940.4 740.0 933.5 740.7C928.5 741.2 927.9 741.1 925.1 738.3L922.1 735.2L916.8 737.8C912.7 739.8 909.9 740.4 904.5 740.4C892.7 740.4 886.2 735.1 884.4 724.1C884.0 721.8 883.7 720.0 883.6 720.0C883.6 720.0 880.8 721.1 877.5 722.5C870.7 725.3 864.7 725.6 853.9 723.8L846.8 722.6L843.6 726.3C835.4 736.3 830.4 740.8 826.5 741.9C821.1 743.4 814.6 743.3 810.7 741.6C806.6 740.0 802.1 734.7 801.3 730.8C801.0 729.3 800.4 727.8 800.0 727.5C799.0 726.9 774.3 751.1 763.8 763.0L755.3 772.6L754.6 787.5C752.7 826.6 738.5 880.6 727.3 891.2C721.6 896.7 714.5 898.2 708.0 895.4ZM716.6 885.5C719.4 883.6 725.1 871.6 728.8 860.0C733.6 844.7 742.4 791.0 740.1 791.0C738.7 791.0 732.0 801.0 726.7 811.0C715.4 832.3 708.6 854.7 708.6 870.5C708.6 878.0 709.0 881.3 710.3 883.8C712.2 887.3 713.5 887.7 716.6 885.5ZM370.7 786.5C373.6 783.6 374.1 782.5 373.5 780.2C372.5 775.9 368.3 772.4 358.6 767.5L349.5 763.0L348.1 766.2C346.5 770.1 347.0 778.2 349.1 782.5C350.8 786.2 358.0 790.0 363.3 790.0C366.4 790.0 367.9 789.3 370.7 786.5ZM886.2 687.8C884.1 685.7 884.8 679.5 887.5 676.6C891.4 672.4 899.0 673.6 899.0 678.4C899.0 682.1 897.0 687.0 895.0 688.0C892.4 689.4 887.6 689.2 886.2 687.8ZM823.4 686.9C823.1 686.3 824.5 682.4 826.6 678.2C830.2 671.2 830.8 670.5 833.8 670.2C839.1 669.7 838.8 672.1 832.5 680.5C827.1 687.7 824.9 689.3 823.4 686.9ZM745.4 684.0C743.1 683.1 740.6 676.9 739.4 669.4C738.7 664.6 740.6 662.0 744.8 662.0C750.7 662.0 755.0 668.0 755.0 676.2C755.0 683.6 751.4 686.5 745.4 684.0ZM167.4 636.5C166.2 633.5 168.1 633.0 182.1 633.0L196.0 633.0L196.0 521.5L196.0 410.1L181.8 409.8C168.3 409.5 167.5 409.4 167.5 407.5C167.5 405.5 168.2 405.5 214.2 405.3C254.2 405.2 261.0 405.4 261.0 406.6C261.0 407.4 261.1 408.3 261.2 408.8C261.4 409.2 254.3 409.7 245.5 410.0L229.5 410.5L229.2 517.5C229.0 576.4 229.2 626.4 229.5 628.8L230.1 633.1L270.3 632.8L310.5 632.5L317.2 629.2C325.5 625.1 332.1 618.0 336.7 608.3C340.1 600.9 344.3 585.4 345.5 575.6C346.3 569.8 347.9 567.4 350.5 568.4C351.8 568.9 352.0 573.0 352.0 598.3C352.0 614.5 351.7 629.2 351.4 631.0C350.9 633.1 349.7 634.8 347.6 636.1C344.6 637.9 341.1 638.0 256.2 638.0C180.4 638.0 167.8 637.8 167.4 636.5ZM430.4 636.5C429.2 633.4 431.2 633.0 446.6 633.0L462.0 633.0L462.0 577.9L462.0 522.7L455.4 510.6C451.7 504.0 440.5 484.1 430.5 466.5C420.5 448.9 409.4 429.3 406.0 423.0C402.5 416.7 399.1 411.2 398.6 410.8C398.0 410.4 391.8 410.0 384.8 410.0L372.0 410.0L372.0 407.6L372.0 405.2L417.2 405.3C461.8 405.5 462.5 405.5 462.5 407.5C462.5 409.4 461.7 409.5 449.0 409.8C441.6 409.9 435.2 410.4 434.7 410.9C434.0 411.6 485.5 504.8 487.9 507.3C488.7 508.1 491.3 503.8 502.0 483.5C504.9 478.0 507.6 473.1 508.0 472.5C508.4 471.9 513.1 462.9 518.4 452.3C523.7 441.7 530.5 428.4 533.6 422.8C536.6 417.2 538.8 412.0 538.6 411.3C538.2 410.4 534.0 410.0 523.3 409.8C509.3 409.5 508.5 409.4 508.5 407.5C508.5 405.5 509.2 405.5 541.0 405.5L573.5 405.5L573.8 407.7C574.1 409.9 573.9 409.9 560.8 410.2L547.5 410.5L542.0 421.0C538.9 426.8 534.0 436.0 531.1 441.5C520.8 460.8 516.1 469.7 504.6 491.8L493.0 514.2L493.0 572.6C493.0 604.8 493.2 631.5 493.5 632.0C493.9 632.6 500.6 633.0 509.0 633.0C520.9 633.0 523.9 633.3 524.3 634.4C524.6 635.2 524.3 636.3 523.7 636.8C523.0 637.4 504.7 637.8 476.7 637.9C437.9 637.9 430.8 637.7 430.4 636.5ZM590.3 636.3C589.3 633.6 591.5 633.1 604.9 632.8L618.2 632.5L625.0 612.0C628.8 600.7 637.1 575.3 643.5 555.5C649.9 535.7 662.7 496.8 672.0 469.0C681.2 441.2 689.8 415.0 691.0 410.7C693.0 404.0 693.6 402.9 695.4 403.2C697.1 403.4 698.0 405.5 700.7 414.0C705.2 428.6 709.3 441.7 728.4 502.5C749.2 568.5 749.1 568.3 760.6 603.7L770.1 632.9L784.3 633.2C797.7 633.5 798.5 633.6 798.5 635.5C798.5 637.5 797.8 637.5 751.1 637.7C703.2 638.0 700.4 637.8 701.7 634.4C702.1 633.3 705.4 633.0 719.1 633.0C728.4 633.0 736.0 632.8 736.0 632.5C736.0 632.0 730.8 615.3 724.0 594.0C722.4 588.8 719.8 580.7 718.3 576.0C716.8 571.3 715.2 566.9 714.6 566.2C713.8 565.1 706.9 564.9 679.6 565.2L645.6 565.5L642.4 575.5C624.5 630.8 624.3 631.5 625.2 632.2C625.4 632.3 633.8 632.6 644.0 632.9C661.6 633.5 662.5 633.6 662.5 635.5C662.5 637.5 661.8 637.5 626.7 637.7C595.9 637.8 590.8 637.6 590.3 636.3ZM824.4 636.5C823.2 633.5 825.2 633.0 838.6 633.0L852.0 633.0L852.0 522.1L852.0 411.2L849.8 410.6C848.5 410.3 842.2 410.0 835.8 410.0L824.0 410.0L824.0 407.6L824.0 405.1L855.5 405.2C891.8 405.2 887.7 404.0 892.3 416.5C895.1 424.0 913.8 477.0 925.0 509.0C928.8 519.7 933.5 533.0 935.5 538.5C937.5 544.0 941.1 553.9 943.5 560.5C949.1 575.8 951.4 581.8 952.1 582.5C952.5 582.8 956.9 571.0 962.0 556.3C967.1 541.5 974.1 521.6 977.5 512.0C980.9 502.4 986.9 485.3 990.8 474.0C994.8 462.7 1002.0 442.7 1006.9 429.5L1015.7 405.5L1046.9 405.3L1078.0 405.1L1078.0 407.5L1078.0 409.9L1064.8 410.2L1051.5 410.5L1051.2 521.8L1051.0 633.0L1064.5 633.0L1078.0 633.0L1078.0 635.5L1078.0 638.0L1034.6 638.0C995.9 638.0 991.1 637.8 990.6 636.4C990.3 635.5 990.2 634.4 990.6 633.9C990.9 633.4 997.2 633.0 1004.6 633.0L1018.0 633.0L1018.0 524.3C1018.0 464.6 1017.8 415.9 1017.6 416.1C1017.1 416.7 1001.1 461.0 989.0 495.5C983.4 511.4 976.3 531.5 973.3 540.0C965.3 562.8 949.5 607.5 944.2 623.0C940.3 634.3 939.1 636.6 937.3 636.8C935.5 637.1 934.9 636.3 933.5 631.8C932.5 628.9 929.5 620.2 926.8 612.5C918.2 588.3 914.4 577.4 903.4 546.0C897.6 529.2 890.3 508.5 887.3 500.0C869.1 448.8 864.1 434.6 861.5 426.8C859.8 421.9 858.2 418.0 857.8 418.0C857.3 418.0 857.0 466.4 857.0 525.5L857.0 632.9L870.8 633.2C883.7 633.5 884.5 633.6 884.5 635.5C884.5 637.5 883.8 637.5 854.7 637.7C829.8 637.9 824.8 637.7 824.4 636.5ZM712.4 560.2C712.7 559.7 708.0 544.3 701.9 525.9C695.9 507.5 688.9 485.8 686.4 477.5C681.2 460.6 681.0 460.2 680.0 462.1C678.6 464.8 648.0 557.4 648.0 559.0C648.0 559.5 649.0 560.1 650.2 560.3C654.5 561.1 711.9 561.0 712.4 560.2Z"/>
 </svg>`}
-document.querySelectorAll('.lyam-logo').forEach(el=>el.innerHTML=lyamLogoSVG({tile:!!el.dataset.tile,crop:!!el.dataset.crop,color:el.dataset.color||'#fff'}));
+document.querySelector('.hero .logo').innerHTML=lyamLogoSVG({crop:true,color:'#73528F'});
 fav.href='data:image/svg+xml,'+encodeURIComponent(lyamLogoSVG({tile:true}));
-// Dados fictícios. Na versão final virão das planilhas via Apps Script (o custo de uma planilha separada).
-const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const d=n=>{const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()+n);return x};
-const fmt=x=>x.toLocaleDateString('pt-BR');
-// Usuários: protótipo guarda no navegador. Versão final: aba Usuarios com PIN em hash SHA-256 + sal (nunca em texto).
-const DEF_USERS=[{id:1,nome:'Admin',perfil:'admin',pin:'1111'},{id:2,nome:'Liandra',perfil:'dona',pin:'2222'},{id:3,nome:'Bianca',perfil:'vendedor',pin:'3333'}];
-let users=JSON.parse(store.get('lyam_users')||'null')||DEF_USERS;
-// Mensagens do WhatsApp editáveis na Manutenção. Campos entre chaves são trocados automaticamente.
-const MSG_PADRAO={
-  aniversario:'Feliz aniversário, {nome}! 🎉🦋 A Lyam Jóias deseja a você um novo ano cheio de brilho, saúde e alegria. Um abraço carinhoso!',
-  lembrete:'Oi, {nome}! Tudo bem? 🦋 Só lembrando que a parcela {parcela} de {valor} da sua compra na Lyam Jóias vence em {vencimento}. Obrigada!',
-  atraso:'Oi, {nome}! Tudo bem? 🦋 Passando para lembrar que a parcela {parcela} de {valor} da sua compra na Lyam Jóias venceu em {vencimento}. Se já pagou, desconsidere. Qualquer coisa, estou à disposição!'};
-const MATS_PADRAO=['Rommanel · Banhada a ouro 18k','Rommanel · Ródio','Prata 925'],GRPS_PADRAO=['Brincos','Colares','Pulseiras','Anéis e alianças'];
-let cfg=Object.assign({mats:MATS_PADRAO.slice(),grps:GRPS_PADRAO.slice(),whats:'5512982588942',invest:54,parte:50,base:'custo'},JSON.parse(store.get('lyam_cfg')||'null')||{});
-cfg.msgs=Object.assign({},MSG_PADRAO,cfg.msgs||{});
-const fill=(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m);
-const saveUsers=()=>store.set('lyam_users',JSON.stringify(users));
-const saveCfg=()=>store.set('lyam_cfg',JSON.stringify(cfg));
-let me=null;
+
+// Número vem da aba Manutenção do CRM (protótipo: navegador; final: aba Config da planilha)
+// Versão final: o Apps Script injeta window.__LYAM__ = {pub, whats, peca} (só campos públicos).
+const SRV=window.__LYAM__||null;
+const WHATS=SRV?SRV.whats:(JSON.parse(store.get('lyam_cfg')||'null')||{}).whats||'5512982588942';
+// Dados fictícios. Versão final: o Apps Script do catálogo devolve só campos públicos da aba Produtos.
 // Fotos de demonstração (somente protótipo): 3 imagens ilustrativas para testar o carrossel
 const demoFotos=l=>[['#F4EEE6','#E3D6C6'],['#EFE6F4','#D9C8EE'],['#F6EBDD','#E9D3B0']].map((c,k)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><text x="200" y="270" font-family="Georgia,serif" font-size="120" fill="#C9A24B" text-anchor="middle">${l}</text><text x="200" y="330" font-family="Arial" font-size="18" letter-spacing="3" fill="#8A6A4F" text-anchor="middle">FOTO ILUSTRATIVA ${k+1}</text></svg>`));
-let stock=[
- {sku:'BR-001',name:'Brinco Ponto de Luz',cat:'Rommanel · Banhada a ouro 18k',cost:62,price:129.9,qty:14,grp:'Brincos',vitrine:true},
- {sku:'CO-014',name:'Colar Coração',cat:'Prata 925',cost:85,price:189,qty:3,grp:'Colares',vitrine:true,tam:['40 cm','45 cm'],fotos:demoFotos('C')},
- {sku:'BR-022',name:'Argola Média Cravejada',cat:'Rommanel · Ródio',cost:48,price:99.9,qty:22,grp:'Brincos',vitrine:true},
- {sku:'PU-007',name:'Pulseira Borboleta',cat:'Rommanel · Banhada a ouro 18k',cost:110,price:239,qty:2,grp:'Pulseiras',vitrine:true,tam:['17 cm','19 cm'],promo:199},
- {sku:'AN-031',name:'Par de Alianças Lisas',cat:'Prata 925',cost:140,price:298,qty:6,grp:'Anéis e alianças',vitrine:true,tam:['12','14','16','18','20','22']},
- {sku:'CO-040',name:'Colar Mãe',cat:'Rommanel · Banhada a ouro 18k',cost:75,price:159.9,qty:4,grp:'Colares',vitrine:false,tam:['45 cm']},
+let items=[
+ {sku:'BR-001',name:'Brinco Ponto de Luz',cat:'Rommanel · Banhada a ouro 18k',grp:'Brincos',price:129.9,status:'ok',tam:[]},
+ {sku:'CO-014',name:'Colar Coração',cat:'Prata 925',grp:'Colares',price:189,status:'ultimas',tam:['40 cm','45 cm'],fotos:demoFotos('C')},
+ {sku:'BR-022',name:'Argola Média Cravejada',cat:'Rommanel · Ródio',grp:'Brincos',price:99.9,status:'ok',tam:[]},
+ {sku:'PU-007',name:'Pulseira Borboleta',cat:'Rommanel · Banhada a ouro 18k',grp:'Pulseiras',price:239,promo:199,status:'ultimas',tam:['17 cm','19 cm']},
+ {sku:'AN-031',name:'Par de Alianças Lisas',cat:'Prata 925',grp:'Anéis e alianças',price:298,status:'ok',tam:['12','14','16','18','20','22']},
+ {sku:'CO-040',name:'Colar Mãe',cat:'Rommanel · Banhada a ouro 18k',grp:'Colares',price:159.9,status:'ok',tam:['45 cm']},
+ {sku:'AN-044',name:'Anel Laço',cat:'Prata 925',grp:'Anéis e alianças',price:149,status:'esgotado',tam:['14','16','18']},
 ];
-let clients=[
- {id:1,nome:'Mariana Souza',tel:'',wpp:'(12) 98143-9663',end:'Jd. Aquarius, SJC',aniv:'1990-03-12'},
- {id:2,nome:'Juliana Rocha',tel:'',wpp:'(12) 99773-5264',end:'Centro, Jacareí',aniv:'1985-12-28'},
- {id:3,nome:'Carla Mendes',tel:'',wpp:'(12) 99800-2864',end:'Taubaté',aniv:''},
- {id:4,nome:'Patrícia Lima',tel:'',wpp:'(12) 98258-8942',end:'Caçapava',aniv:'1992-07-02'},
-];
-// Venda: várias peças (items), desconto em R$ (disc) e cancelamento lógico (cancel).
-// Cada item grava preço e custo do momento, para relatórios e comprovantes não mudarem depois.
-const L=(sku,qty,tam)=>{const i=stock.find(x=>x.sku===sku);return{sku,qty,tam:tam||null,price:i.price,cost:i.cost}};
-let sales=[
- {id:1,date:d(0),cli:1,items:[L('BR-022',2)],disc:0,pay:'Pix',by:'Bianca'},
- {id:2,date:d(-1),cli:2,items:[L('PU-007',1,'17 cm')],disc:0,pay:'Fiado / parcelado na loja',by:'Liandra'},
- {id:3,date:d(-2),cli:3,items:[L('BR-001',1),L('CO-040',1,'45 cm')],disc:20,pay:'Pix',by:'Bianca'},
- {id:4,date:d(-3),cli:1,items:[L('CO-014',1,'40 cm')],disc:0,pay:'Débito',by:'Bianca'},
- {id:5,date:d(-40),cli:4,items:[L('AN-031',1,'16')],disc:0,pay:'Fiado / parcelado na loja',by:'Liandra'},
-];
-let movs=[{date:d(-12),tipo:'entrada',sku:'BR-022',qty:10,cost:48,forn:'Rommanel',by:'Liandra'}];
-let parcels=[
- {sale:2,cli:2,n:'1/3',due:d(29),val:79.67,paid:null},{sale:2,cli:2,n:'2/3',due:d(59),val:79.67,paid:null},{sale:2,cli:2,n:'3/3',due:d(89),val:79.66,paid:null},
- {sale:5,cli:4,n:'1/2',due:d(-10),val:149,paid:null},{sale:5,cli:4,n:'2/2',due:d(20),val:149,paid:null},
-];
-const ep=i=>i.promo&&i.promo<i.price?i.promo:i.price; // preço efetivo (Seleção Especial)
-const item=s=>stock.find(i=>i.sku===s), cli=id=>clients.find(c=>c.id===id);
-// Nome sem conflito: em atributos onchange, "item" vira o método item() do próprio select.
-function pieceOf(s){return stock.find(i=>i.sku===s)}
-const gross=s=>s.items.reduce((a,x)=>a+x.price*x.qty,0);
-const total=s=>Math.max(0,gross(s)-(s.disc||0));
-const costOf=s=>s.items.reduce((a,x)=>a+x.cost*x.qty,0);
-const qtyOf=s=>s.items.reduce((a,x)=>a+x.qty,0);
-const act_=()=>sales.filter(s=>!s.cancel);
-const sameDay=(a,b)=>a.toDateString()===b.toDateString();
-const onlyDigits=t=>(t||'').replace(/\D/g,'');
-// Aceita +55, espaços, traços ou parênteses; grava sempre como (DD) 9XXXX-XXXX
-const fmtTel=t=>{let n=onlyDigits(t);if(n.length>11&&n.startsWith('55'))n=n.slice(2);return n.length===11?`(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`:n.length===10?`(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`:(t||'').trim()};
-document.addEventListener('change',e=>{if(e.target.matches('input[type=tel]'))e.target.value=fmtTel(e.target.value)},true);
-const waCli=(c,t)=>{const n=onlyDigits(c.wpp||c.tel);return n?`https://wa.me/55${n}?text=${encodeURIComponent(t)}`:null};
-const first=n=>n.split(' ')[0];
-// ---------- Qual WhatsApp abrir (normal ou Business) ----------
-// Preferência de cada aparelho (fica no próprio celular, não na planilha).
-// Android: escolhe o app pelo pacote (intent). iPhone: o sistema não deixa escolher; abre o WhatsApp padrão do aparelho.
-const isAndroid=/Android/i.test(navigator.userAgent);
-const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const WA_NOME={normal:'WhatsApp',business:'WhatsApp Business'};
-function waPrefGet(){try{return localStorage.getItem('lyam_waapp')||''}catch(e){return waPrefGet.m||''}}
-function waPrefSet(v){try{v?localStorage.setItem('lyam_waapp',v):localStorage.removeItem('lyam_waapp')}catch(e){}waPrefGet.m=v;renderWaPref()}
-function waUrl(u,app){if(!isAndroid||!WA_NOME[app])return u;const m=u.match(/wa\.me\/(\d+)(?:\?text=(.*))?$/);if(!m)return u;
-  return `intent://send?phone=${m[1]}${m[2]?'&text='+m[2]:''}#Intent;scheme=whatsapp;package=${app==='business'?'com.whatsapp.w4b':'com.whatsapp'};S.browser_fallback_url=${encodeURIComponent(u)};end`}
-let waPend=null;
-function abrirWa(u){const p=waPrefGet();if(!isAndroid||p){window.open(waUrl(u,p),'_blank');return}waPend=u;dWa.showModal()}
-function escolherWa(app){if(waLembrar.checked)waPrefSet(app);dWa.close();if(waPend)window.open(waUrl(waPend,app),'_blank');waPend=null}
-function trocarWa(){waPrefSet('');msg('Na próxima vez, o app pergunta qual WhatsApp abrir')}
-function renderWaPref(){const el=document.getElementById('waPref');if(!el)return;const p=waPrefGet();
-  el.innerHTML=isAndroid?(p?`Conversas abrem no ${WA_NOME[p]} · <button class="link" onclick="trocarWa()">Trocar</button>`:'Ao enviar, o app pergunta: WhatsApp ou WhatsApp Business')
-    :isIOS?'No iPhone, as conversas abrem no WhatsApp padrão do aparelho':''}
-const gestao=()=>me.perfil!=='vendedor';
-// O que cada vendedora vê (definido na Manutenção). Custo e comissão de outras nunca aparecem para vendedoras.
-const VER_OPCOES=[['pVendas','Indicadores de vendas da loja no Painel',true],['pEstoque','Indicadores de estoque no Painel (sem custo)',false],['receber','Aba A receber',true],['estoque','Aba Estoque',true],['clientes','Aba Clientes',true]];
-const can=(k,u=me)=>u.perfil!=='vendedor'||((u.ver||{})[k]??VER_OPCOES.find(o=>o[0]===k)[2]);
-function applyVer(){[['receber','receber'],['estoque','estoque'],['clientes','clientes']].forEach(([k,v])=>{const b=document.querySelector(`nav.tab button[data-v=${v}]`);if(b)b.style.display=can(k)?'':'none'})}
+// Se o CRM (protótipo) publicou peças neste navegador, usa elas
+if(SRV)items=SRV.pub.map(i=>({tam:[],...i}));
+else try{const pub=JSON.parse(store.get('lyam_catalogo'));if(Array.isArray(pub)&&pub.length)items=pub.map(i=>({tam:[],...i}))}catch(e){}
+// Seleção Especial: o preço especial vira o preço usado em filtros, sacola e WhatsApp; o original aparece riscado
+items.forEach(i=>{if(i.promo&&i.promo<i.price){i.de=i.price;i.price=i.promo}});
+let ESP=false;
+const precoH=i=>i.de?`<s>${brl(i.de)}</s> ${brl(i.price)}`:brl(i.price);
 
-// ---------- Modo Google Apps Script (versão final) ----------
-// Este mesmo arquivo é o protótipo e o app real. Dentro do Apps Script existe google.script.run:
-// aí os dados vêm da planilha (Code.gs) e toda alteração é enviada sozinha, em lote, meio segundo depois.
-// Fora dele, continua com os dados de teste. Detalhes: apps-script/LEIAME.md.
-const GAS=!!(window.google&&google.script&&google.script.run);
-let TOKEN=null,SNAP=null,syncT=null,syncing=false,CAT_SRV=null;
-const ENTS={stock:'sku',clients:'id',sales:'id',parcels:'_id',movs:'_id',users:'id',comPays:'_id',invHist:'_id'};
-const getE=n=>({stock,clients,sales,parcels,movs,users,comPays,invHist})[n];
-function setE(n,v){if(n==='stock')stock=v;else if(n==='clients')clients=v;else if(n==='sales')sales=v;else if(n==='parcels')parcels=v;
-  else if(n==='movs')movs=v;else if(n==='users')users=v;else if(n==='comPays')comPays=v;else if(n==='invHist')invHist=v}
-const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const reviver=(k,v)=>['date','due','paid'].includes(k)&&typeof v==='string'&&/^\d{4}-\d\d-\d\dT/.test(v)?new Date(v):v;
-const srv=(fn,...a)=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...a));
-const errTxt=e=>String(e&&e.message||e).replace(/^(Exception|Error|SESSAO):\s*/,'');
-function snapAll(){const s={};for(const n in ENTS){s[n]={};getE(n).forEach(o=>{if(o[ENTS[n]]==null)o[ENTS[n]]=rid();s[n][o[ENTS[n]]]=JSON.stringify(o)})}
-  s.cfg=JSON.stringify(cfg);s.invCnt=JSON.stringify(invCnt);return s}
-function carregar(txt){const D=JSON.parse(txt,reviver);for(const n in ENTS)setE(n,D[n]||[]);
-  cfg=Object.assign({mats:MATS_PADRAO.slice(),grps:GRPS_PADRAO.slice(),whats:'',invest:54,parte:50,base:'custo'},D.cfg||{});cfg.msgs=Object.assign({},MSG_PADRAO,cfg.msgs||{});
-  invCnt=D.invCnt||{};CAT_SRV=D.catUrl||null;me=users.find(u=>u.id===D.me)||null;SNAP=snapAll();return D}
-function diff(){const now=snapAll(),ch={};let any=false;
-  for(const n in ENTS){const a=now[n],b=SNAP[n]||{},up=[],novos=[],del=[];
-    for(const k in a)if(a[k]!==b[k]){up.push(JSON.parse(a[k]));if(!(k in b))novos.push(k)}
-    for(const k in b)if(!(k in a))del.push(k);
-    if(up.length||del.length){ch[n]={up,novos,del};any=true}}
-  if(now.cfg!==SNAP.cfg){ch.cfg=cfg;any=true}if(now.invCnt!==SNAP.invCnt){ch.invCnt=invCnt;any=true}return{ch,now,any}}
-function agendarSync(){if(!GAS||!TOKEN||!SNAP)return;clearTimeout(syncT);syncT=setTimeout(sincronizar,500)}
-async function sincronizar(){if(syncing){agendarSync();return}const {ch,now,any}=diff();if(!any)return;syncing=true;syncSt.textContent='Salvando…';syncSt.className='sync on';
-  try{const R=JSON.parse(await srv('sincronizar',TOKEN,JSON.stringify(ch)));SNAP=now;
-    // O servidor pode trocar o número de uma venda/cliente/peça criada ao mesmo tempo por outra pessoa, e o endereço das fotos
-    const rm=R.remap||{};
-    for(const n in rm)for(const o in rm[n]){const x=getE(n).find(r=>String(r[ENTS[n]])===o);if(x){x[ENTS[n]]=rm[n][o];delete SNAP[n][o]}}
-    if(rm.clients){sales.forEach(s=>{if(rm.clients[s.cli])s.cli=rm.clients[s.cli]});parcels.forEach(p=>{if(rm.clients[p.cli])p.cli=rm.clients[p.cli]})}
-    if(rm.sales)parcels.forEach(p=>{if(rm.sales[p.sale])p.sale=rm.sales[p.sale]});
-    if(rm.stock){sales.forEach(s=>s.items.forEach(i=>{if(rm.stock[i.sku])i.sku=rm.stock[i.sku]}));movs.forEach(m=>{if(rm.stock[m.sku])m.sku=rm.stock[m.sku]})}
-    for(const sku in R.fotos||{}){const i=stock.find(x=>x.sku===sku);if(i){i.fotos=R.fotos[sku];i.foto=i.fotos[0]||null}}
-    for(const n in ch)if(ENTS[n])getE(n).forEach(o=>{const k=o[ENTS[n]];if(ch[n].up.some(u=>u[ENTS[n]]===k)||rm[n])SNAP[n][k]=JSON.stringify(o)});
-    syncSt.textContent='✓ Salvo';clearTimeout(syncSt.t);syncSt.t=setTimeout(()=>syncSt.className='sync',2000);
-    if(Object.keys(rm).length||Object.keys(R.fotos||{}).length)renderAll();
-    if(R.erros&&R.erros.length){alert(R.erros.join('\n'));syncing=false;await atualizar(true);return}
-  }catch(e){const t=errTxt(e);if(/sess[aã]o/i.test(t)){alert(t);TOKEN=null;logout();syncing=false;return}
-    syncSt.textContent='Sem conexão';syncSt.className='sync on err';msg('Sem conexão · tentando salvar de novo');setTimeout(agendarSync,5000)}
-  syncing=false}
-async function atualizar(forcar){if(!GAS||!TOKEN||syncing)return;if(!forcar&&(diff().any||document.querySelector('dialog[open]')))return;
-  try{carregar(await srv('dados',TOKEN));if(!me){logout();return}renderAll()}catch(e){if(/sess[aã]o/i.test(errTxt(e))){TOKEN=null;logout()}}}
-async function entrarServidor(p){err.textContent='Entrando…';
-  try{const txt=await srv('entrar',p);TOKEN=JSON.parse(txt).token;carregar(txt);err.textContent='';abrirApp(me)}catch(e){err.textContent=errTxt(e)}}
-function sairServidor(){const t=TOKEN;TOKEN=null;SNAP=null;if(t)srv('sair',t).catch(()=>{})}
-if(GAS){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')atualizar()});setInterval(atualizar,120000);
-  addEventListener('beforeunload',e=>{if(TOKEN&&SNAP&&diff().any){sincronizar();e.preventDefault();e.returnValue=''}})}
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wa=t=>WHATS?`https://wa.me/${WHATS}?text=${encodeURIComponent(t)}`:null;
+// O aviso entra na janela aberta (a ficha fica na camada de cima); sem janela, volta para a página
+function msg(t){const alvo=dlg.open?dlg:document.body;if(toast.parentElement!==alvo)alvo.appendChild(toast);toast.textContent=t;toast.classList.add('show');clearTimeout(msg.t);msg.t=setTimeout(()=>toast.classList.remove('show'),1600)}
 
-// Login por PIN (na versão final: hash SHA-256 com sal, bloqueio após 5 erros)
-let pin='';
-pad.innerHTML=[1,2,3,4,5,6,7,8,9,'',0,''].map(k=>k===''?'<span></span>':`<button onclick="key('${k}')">${k}</button>`).join('');
-function drawDots(){dots.innerHTML=[0,1,2,3].map(i=>`<span class="${i<pin.length?'f':''}"></span>`).join('')}drawDots();
-function key(k){err.textContent='';if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;drawDots();
-  if(pin.length===4){const p=pin;pin='';setTimeout(drawDots,150);
-    if(GAS){entrarServidor(p);return}
-    const u=users.find(x=>x.pin===p);if(u)abrirApp(u);else err.textContent='PIN incorreto'}}
-function abrirApp(u){me=u;document.body.classList.add('logado');document.body.classList.toggle('vendedor',!gestao());login.style.display='none';app.style.display='block';
-  whoName.textContent=u.nome+' · '+perfilNome[u.perfil];hello.textContent=u.nome;applyVer();renderAll();document.querySelector('nav.tab button[data-v=painel]').click()}
-function logout(){document.body.classList.remove('logado');if(GAS)sairServidor();app.style.display='none';login.style.display='grid';me=null}
+// ---------- Abas ----------
+function tab(v){document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));ESP=v==='especial';const w=ESP?'pecas':v;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+w));btnF.style.visibility=w==='pecas'?'visible':'hidden';espIntro.style.display=ESP?'':'none';if(w==='pecas')render()}
+cWaN.textContent=WHATS?WHATS.replace(/^55(\d{2})(\d+)(\d{4})$/,'($1) $2-$3'):'Ainda não cadastrado';
+cWa.href=wa('Olá, Lyam! Vim pelo catálogo 🦋')||'#';
 
-document.querySelectorAll('nav.tab button').forEach(b=>b.onclick=()=>{document.body.dataset.aba=b.dataset.v;try{b.scrollIntoView({block:'nearest',inline:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(e){}
-  document.querySelectorAll('nav.tab button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))});
+// ---------- Filtros ----------
+const PRICES=[{k:'ate100',t:'Até R$ 100',f:p=>p<=100},{k:'100a200',t:'R$ 100 a 200',f:p=>p>100&&p<=200},{k:'200a300',t:'R$ 200 a 300',f:p=>p>200&&p<=300},{k:'300',t:'Acima de R$ 300',f:p=>p>300}];
+const SORTS=[{k:'dest',t:'Destaques'},{k:'menor',t:'Menor preço'},{k:'maior',t:'Maior preço'},{k:'az',t:'A–Z'}];
+const blankF=()=>({grp:new Set(),mat:new Set(),preco:new Set(),tam:new Set(),disp:false,sort:'dest'});
+let F=blankF();
+const matOf=i=>i.cat; // material exatamente como cadastrado na Manutenção
+const uniq=a=>[...new Set(a)];
+function opts(key,list,label=x=>x){return `<div class="opts">${list.map(v=>`<button class="opt ${F[key].has(v)?'on':''}" onclick="tg('${key}','${esc(v)}')">${esc(label(v))}</button>`).join('')}</div>`}
+function renderF(){const tams=uniq(items.flatMap(i=>i.tam||[])).sort((a,b)=>parseFloat(a)-parseFloat(b));
+  fBody.innerHTML=`<div class="grp"><h4>Ordenar</h4><div class="opts">${SORTS.map(s=>`<button class="opt ${F.sort===s.k?'on':''}" onclick="F.sort='${s.k}';upd()">${s.t}</button>`).join('')}</div></div>
+  <div class="grp"><h4>Categoria</h4>${opts('grp',uniq(items.map(i=>i.grp)))}</div>
+  <div class="grp"><h4>Material</h4>${opts('mat',uniq(items.map(matOf)))}</div>
+  <div class="grp"><h4>Valor</h4>${opts('preco',PRICES.map(p=>p.k),k=>PRICES.find(p=>p.k===k).t)}</div>
+  ${tams.length?`<div class="grp"><h4>Tamanho</h4>${opts('tam',tams)}<p class="hint" style="margin-top:8px">Anéis: número do aro · Colares e pulseiras: comprimento</p></div>`:''}
+  <div class="grp"><h4>Disponibilidade</h4><div class="opts"><button class="opt ${F.disp?'on':''}" onclick="F.disp=!F.disp;upd()">Só disponíveis</button></div></div>`}
+function tg(k,v){F[k].has(v)?F[k].delete(v):F[k].add(v);upd()}
+function clearF(){const s=F.sort;F=blankF();F.sort=s;upd()}
+function filtered(){let r=items.filter(i=>(!ESP||i.de)&&(!F.grp.size||F.grp.has(i.grp))&&(!F.mat.size||F.mat.has(matOf(i)))
+  &&(!F.preco.size||PRICES.some(p=>F.preco.has(p.k)&&p.f(i.price)))&&(!F.tam.size||(i.tam||[]).some(t=>F.tam.has(t)))&&(!F.disp||i.status!=='esgotado'));
+  const s={menor:(a,b)=>a.price-b.price,maior:(a,b)=>b.price-a.price,az:(a,b)=>a.name.localeCompare(b.name)}[F.sort];
+  if(s)r.sort(s);return r.sort((a,b)=>(a.status==='esgotado')-(b.status==='esgotado'))}
+function upd(){renderF();render()}
 
-const kpi=(t,v,cls='',go='')=>`<div class="card kpi ${cls}${go?' go':''}" ${go?`role="button" tabindex="0" onclick="goTab('${go}')"`:''}><div class="inner"><small>${t}${go?'<i>›</i>':''}</small><b>${v}</b></div></div>`;
-function goTab(v){const b=document.querySelector(`nav.tab button[data-v=${v}]`);if(b&&b.style.display!=='none'){b.click();scrollTo({top:0,behavior:'smooth'})}}
-function openP(){return parcels.filter(p=>!p.paid&&!p.cancel)}
-// Catálogo: só sai o que é seguro para o público (sem custo, sem quantidade exata).
-// Protótipo: publica no localStorage para o catalogo.html ler. Versão final: o Apps Script do catálogo lê a aba Produtos.
-const QTD_MIN=5, CAT_URL=(()=>{try{return new URL('catalogo.html',location.href).href}catch(e){return 'catalogo.html'}})();
-function publish(){const pub=stock.filter(i=>i.vitrine&&!i.excluido).map(i=>({sku:i.sku,name:i.name,cat:i.cat,grp:i.grp,price:i.price,promo:i.promo&&i.promo<i.price?i.promo:null,foto:fotosOf(i)[0]||null,fotos:fotosOf(i),tam:i.tam||[],
-  status:i.qty===0?(i.enc?'encomenda':'esgotado'):i.qty<=QTD_MIN?'ultimas':'ok'}));
-  try{store.set('lyam_catalogo',JSON.stringify(pub))}catch(e){store.set('lyam_catalogo',JSON.stringify(pub.map(x=>({...x,foto:null,fotos:[]}))))}}
-function toggleVit(sku){const i=item(sku);i.vitrine=!i.vitrine;renderAll();msg(i.vitrine?'Agora aparece no catálogo':'Saiu do catálogo')}
-const catLink=sku=>GAS&&CAT_SRV?CAT_SRV+(sku?(CAT_SRV.includes('?')?'&':'?')+'peca='+encodeURIComponent(sku):''):CAT_URL+(sku?'#'+sku:'');
-function copyLink(sku){const u=catLink(sku);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>msg('Link copiado')).catch(()=>prompt('Copie o link:',u))}
-function msg(t){toast.textContent=t;toast.classList.add('show');clearTimeout(msg.t);msg.t=setTimeout(()=>toast.classList.remove('show'),1800)}
-// Manutenção (só admin/dona)
-const gestores=()=>users.filter(u=>u.perfil!=='vendedor').length;
-const perfilNome={admin:'Admin',dona:'Dona',vendedor:'Vendedora'};
-function renderUsers(){if(!gestao())return;
-  usert.innerHTML='<tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>PIN</th><th></th></tr>'+users.map(u=>`<tr><td><span>${u.nome}${u===me?' <small>(Você)</small>':''}</span></td><td><span style="text-align:right">${u.email?`${esc(u.email)}<br><small style="color:#4f8a5b">${u.perfil==='vendedor'?'Entra pelo PIN':'✓ Acesso à planilha'}</small>`:'<small class="note">Sem e-mail</small>'}</span></td><td>${perfilNome[u.perfil]}</td><td>••••</td>
-   <td><button class="dots" aria-label="Opções do usuário" onclick="userMenu(event,${u.id})">⋯</button></td></tr>`).join('');
-  cfgWhats.value=cfg.whats.replace(/^55/,'');cfgPix.value=cfg.pix||'';cfgBase.value=cfg.base;cfgInvWrap.style.display=cfg.base==='pct'?'':'none';cfgInv.value=cfg.invest;cfgParte.value=cfg.parte;mAniv.value=cfg.msgs.aniversario;mLemb.value=cfg.msgs.lembrete;mAtr.value=cfg.msgs.atraso;
-  comEx.textContent=cfg.base==='custo'?`Exemplo: peça vendida por R$ 200,00 com custo de R$ 100,00 → lucro R$ 100,00 → revendedora ${brl(100*cfg.parte/100)} e loja ${brl(100-100*cfg.parte/100)}.`
-    :`Exemplo: venda de R$ 3.000 → investimento ${brl(3000*cfg.invest/100)} → lucro ${brl(3000-3000*cfg.invest/100)} → revendedora ${brl((3000-3000*cfg.invest/100)*cfg.parte/100)}.`;
-  waTest.innerHTML=cfg.whats?`Pedidos vão para <a href="https://wa.me/${cfg.whats}" target="_blank">+${cfg.whats}</a>`:'Nenhum número salvo: o botão do catálogo não funciona até salvar.'}
-function userMenu(ev,id){ev.stopPropagation();const u=users.find(x=>x.id===id),canDel=!(u===me||(u.perfil!=='vendedor'&&gestores()<=1));
-  menu.innerHTML=`<button onclick="menu.classList.remove('show');changePin(${id})"><i class="i i-key"></i>Trocar PIN</button><button onclick="menu.classList.remove('show');changeEmail(${id})"><i class="i i-mail"></i>${u.email?'Trocar e-mail':'Vincular e-mail'}</button>`+(u.perfil==='vendedor'?`<button onclick="menu.classList.remove('show');openVer(${id})"><i class="i i-eye"></i>O que ela vê</button>`:'')+
-    (canDel?`<hr><button class="danger" onclick="menu.classList.remove('show');delUser(${id})"><i class="i i-trash"></i>Excluir usuário</button>`:'');
-  const r=ev.currentTarget.getBoundingClientRect();menu.classList.add('show');const w=menu.offsetWidth,h=menu.offsetHeight;
-  menu.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';menu.style.top=(r.bottom+h+8>innerHeight?r.top-h-6:r.bottom+6)+'px'}
-let verId=null;
-function openVer(id){verId=id;const u=users.find(x=>x.id===id);verTitle.textContent='O que '+u.nome+' vê';
-  verList.innerHTML=VER_OPCOES.map(([k,t])=>`<div class="verow"><span>${t}</span><button type="button" class="sw ${can(k,u)?'on':''}" role="switch" aria-checked="${can(k,u)}" data-k="${k}" onclick="this.classList.toggle('on');this.setAttribute('aria-checked',this.classList.contains('on'))"></button></div>`).join('');dVer.showModal()}
-function saveVer(){const u=users.find(x=>x.id===verId);u.ver={};verList.querySelectorAll('.sw').forEach(b=>u.ver[b.dataset.k]=b.classList.contains('on'));saveUsers();dVer.close();msg('Permissões salvas')}
-const pinOk=(p,id)=>{if(!/^\d{4}$/.test(p)){alert('O PIN precisa ter 4 números');return false}
-  if(users.some(u=>u.pin===p&&u.id!==id)){alert('Esse PIN já é de outro usuário');return false}return true};
-// Versão final (Apps Script): ao salvar, compartilha a planilha com o e-mail (DriveApp.getFileById(id).addEditor(email));
-// dona/admin também ganham a planilha de custos. Ao excluir ou trocar o e-mail, o acesso antigo é removido (removeEditor).
-const emailOk=(m,id)=>{m=m.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){alert('E-mail inválido');return null}
-  if(users.some(u=>u.email===m&&u.id!==id)){alert('Esse e-mail já é de outro usuário');return null}return m};
-function addUser(e){e.preventDefault();if(!pinOk(uPin.value))return;const m=emailOk(uEmail.value);if(!m)return;
-  users.push({id:Math.max(0,...users.map(u=>u.id))+1,nome:uNome.value.trim(),email:m,perfil:uPerfil.value,pin:uPin.value});const pf=uPerfil.value;saveUsers();e.target.reset();renderUsers();msg(pf==='vendedor'?'Usuário criado':'Usuário criado · acesso à planilha liberado para '+m)}
-function changeEmail(id){const u=users.find(x=>x.id===id),v=prompt('E-mail Google de '+u.nome+':',u.email||'');if(v===null)return;const m=emailOk(v,id);if(!m)return;
-  const old=u.email;u.email=m;saveUsers();renderUsers();msg(u.perfil==='vendedor'?'E-mail salvo':old?'Acesso movido de '+old+' para '+m:'Acesso liberado para '+m)}
-function delUser(id){const u=users.find(x=>x.id===id);if(!confirm('Excluir '+u.nome+'? Ela não vai mais conseguir entrar.'))return;
-  users=users.filter(x=>x.id!==id);saveUsers();renderUsers();msg(u.email?'Usuário excluído · acesso de '+u.email+' retirado':'Usuário excluído')}
-function changePin(id){const u=users.find(x=>x.id===id),p=prompt('Novo PIN de '+u.nome+' (4 números):');if(p===null||!pinOk(p,id))return;
-  u.pin=p;saveUsers();msg('PIN alterado')}
-function saveWhats(e){e.preventDefault();let n=cfgWhats.value.replace(/\D/g,'');
-  if(n.length<10||n.length>11){alert('Digite DDD + número (10 ou 11 dígitos)');return}
-  cfg.whats='55'+n;saveCfg();renderUsers();msg('WhatsApp salvo')}
-
-// ---------- Comprovante de compra (PNG / PDF) ----------
-// Desenhado em canvas para virar imagem sem bibliotecas externas. Não é documento fiscal.
-const LOJA={nome:'Lyam Jóias',insta:'@lyamjoias',whats:()=>cfg.whats||'5512982588942'};
-const fmtWa=n=>n.replace(/^55(\d{2})(\d+)(\d{4})$/,'($1) $2-$3');
-let recSale=null,recURL=null;
-function saleMenu(ev,id){ev.stopPropagation();
-  const sv=sales.find(x=>x.id===id);menu.innerHTML=(sv.cancel?'<button disabled>Venda cancelada em '+fmt(sv.cancel.date)+'</button>':`<button onclick="menu.classList.remove('show');openRec(${id})"><i class="i i-receipt"></i>Gerar comprovante</button>`)
-    +(gestao()&&!sv.cancel?`<hr><button class="danger" onclick="menu.classList.remove('show');cancelSale(${id})"><i class="i i-undo"></i>Cancelar venda</button>`:'');
-  const r=ev.currentTarget.getBoundingClientRect();menu.classList.add('show');const w=menu.offsetWidth,h=menu.offsetHeight;
-  menu.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';menu.style.top=(r.bottom+h+8>innerHeight?r.top-h-6:r.bottom+6)+'px'}
-function wrap(ctx,text,maxW){const out=[];let line='';for(const w of String(text).split(' ')){const t=line?line+' '+w:w;
-  if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
-function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
-async function drawReceipt(sale){
-  try{await Promise.all(['500 40px "Playfair Display"','400 20px Montserrat','600 20px Montserrat'].map(f=>document.fonts.load(f)))}catch(e){}
-  const c=cli(sale.cli),tot=total(sale),IT=sale.items.map(x=>({...x,it:item(x.sku)}));
-  const parc=parcels.filter(p=>p.sale===sale.id);
-  const W=1080,M=72,cw=W-2*M,cv=document.createElement('canvas'),ctx=cv.getContext('2d');
-  const C={roxo:'#73528F',bege:'#EFE9E1',bege2:'#E8DFD3',off:'#FAF7F2',tinta:'#3E322A',marrom:'#8A6A4F',ouro:'#C9A24B'};
-  const SANS='Montserrat, Arial, sans-serif',SERIF='"Playfair Display", Georgia, serif';
-  // altura calculada antes de desenhar
-  const H=1620+(IT.length-1)*84+(sale.disc?100:0)+(parc.length?70+parc.length*44:0);
-  cv.width=W;cv.height=H;
-  ctx.fillStyle=C.off;ctx.fillRect(0,0,W,H);
-  // faixa roxa com a logo vetorial exata
-  ctx.fillStyle=C.roxo;rr(ctx,0,0,W,300,0);ctx.fill();
-  const d=lyamLogoSVG().match(/ d="([^"]+)"/)[1],s=0.42;
-  ctx.save();ctx.translate(W/2-(150+475)*s,150-(380+265)*s);ctx.scale(s,s);ctx.fillStyle='#fff';ctx.fill(new Path2D(d),'evenodd');ctx.restore();
-  let y=380;
-  ctx.textAlign='center';ctx.fillStyle=C.marrom;ctx.font=`500 50px ${SERIF}`;ctx.fillText('Comprovante de compra',W/2,y);
-  y+=50;ctx.font=`400 22px ${SANS}`;ctx.fillStyle=C.marrom;
-  const dt=new Date(sale.date);
-  ctx.fillText(`Nº ${String(sale.id).padStart(6,'0')}  ·  ${dt.toLocaleDateString('pt-BR')} às ${dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`,W/2,y);
-  ctx.textAlign='left';
-  // cliente
-  y+=60;ctx.fillStyle=C.bege2;rr(ctx,M,y,cw,150,28);ctx.fill();ctx.fillStyle=C.off;rr(ctx,M+12,y+12,cw-24,126,16);ctx.fill();
-  const lab=(t,x,yy)=>{ctx.font=`500 16px ${SANS}`;ctx.fillStyle=C.marrom;ctx.fillText(t.toUpperCase().split('').join(String.fromCharCode(8202)),x,yy)};
-  lab('Cliente',M+40,y+52);lab('Atendido por',M+cw/2+20,y+52);
-  ctx.font=`600 26px ${SANS}`;ctx.fillStyle=C.tinta;ctx.fillText(c.nome,M+40,y+90);ctx.fillText(sale.by,M+cw/2+20,y+90);
-  ctx.font=`400 20px ${SANS}`;ctx.fillStyle=C.marrom;ctx.fillText(c.wpp||c.tel||'',M+40,y+120);
-  // itens
-  y+=200;lab('Peça',M,y);lab('Qtd',M+cw-300,y);ctx.textAlign='right';lab('Valor',M+cw,y);ctx.textAlign='left';
-  y+=18;ctx.strokeStyle='#8A6A4F33';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(M+cw,y);ctx.stroke();
-  for(const x of IT){y+=46;ctx.font=`600 26px ${SANS}`;ctx.fillStyle=C.tinta;ctx.fillText(x.it.name,M,y);
-    ctx.fillText(String(x.qty),M+cw-300,y);ctx.textAlign='right';ctx.fillText(brl(x.price*x.qty),M+cw,y);ctx.textAlign='left';
-    y+=34;ctx.font=`400 20px ${SANS}`;ctx.fillStyle=C.marrom;ctx.fillText(`${x.it.cat}  ·  SKU ${x.sku}${x.tam?'  ·  Tam. '+x.tam:''}  ·  ${brl(x.price)} cada`,M,y);y+=4}
-  y+=30;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(M+cw,y);ctx.stroke();
-  if(sale.disc){y+=50;ctx.font=`500 22px ${SANS}`;ctx.fillStyle=C.marrom;ctx.fillText('Subtotal',M,y);ctx.textAlign='right';ctx.fillStyle=C.tinta;ctx.fillText(brl(gross(sale)),M+cw,y);ctx.textAlign='left';
-    y+=44;ctx.fillStyle=C.marrom;ctx.fillText('Desconto',M,y);ctx.textAlign='right';ctx.fillStyle=C.tinta;ctx.fillText('− '+brl(sale.disc),M+cw,y);ctx.textAlign='left';y-=6}
-  // total e pagamento
-  y+=60;ctx.font=`500 22px ${SANS}`;ctx.fillStyle=C.marrom;ctx.fillText('Forma de pagamento',M,y);
-  ctx.textAlign='right';ctx.fillStyle=C.tinta;ctx.fillText(sale.pay,M+cw,y);ctx.textAlign='left';
-  y+=56;ctx.font=`500 30px ${SERIF}`;ctx.fillStyle=C.tinta;ctx.fillText('Total',M,y);
-  ctx.textAlign='right';ctx.font=`600 40px ${SANS}`;ctx.fillText(brl(tot),M+cw,y+4);ctx.textAlign='left';
-  if(parc.length){y+=70;lab('Parcelas',M,y);y+=12;
-    for(const p of parc){y+=44;ctx.font=`400 22px ${SANS}`;ctx.fillStyle=C.tinta;ctx.fillText(`${p.n}  ·  Vence ${fmt(p.due)}`,M,y);
-      ctx.textAlign='right';ctx.fillText(brl(p.val)+(p.paid?'  ✓ Pago':''),M+cw,y);ctx.textAlign='left'}}
-  // garantia
-  // Garantia: texto único, sem distinguir material
-  ctx.font=`400 21px ${SANS}`;
-  const paras=['Todas as peças Lyam Jóias acompanham garantia, porque cada detalhe foi escolhido com muito cuidado para estar com você por muito tempo.',
-    'Pedimos, por gentileza, que guarde este comprovante: ele é o seu certificado e será necessário caso precise acionar a garantia.'].filter(Boolean).map(t=>wrap(ctx,t,cw-72));
-  const nl=paras.reduce((a,p)=>a+p.length,0),gH=104+nl*32+(paras.length-1)*12+28;
-  y+=80;ctx.fillStyle=C.bege2;rr(ctx,M,y,cw,gH,28);ctx.fill();
-  ctx.font=`500 30px "Playfair Display", serif`;ctx.fillStyle=C.roxo;ctx.textAlign='center';ctx.fillText('Garantia',W/2,y+60);
-  let gy=y+108;paras.forEach((ls,k)=>{ctx.font=`${k===paras.length-1?600:400} 21px ${SANS}`;ctx.fillStyle=C.tinta;ls.forEach(l=>{ctx.fillText(l,W/2,gy);gy+=32});gy+=12});ctx.textAlign='left';
-  // rodapé
-  y+=gH+70;ctx.textAlign='center';ctx.font=`500 22px ${SANS}`;ctx.fillStyle=C.marrom;
-  ctx.fillText(`${LOJA.insta}  ·  WhatsApp ${fmtWa(LOJA.whats())}`,W/2,y);
-  y+=36;ctx.font=`400 17px ${SANS}`;ctx.fillStyle='#8A6A4Fb3';ctx.fillText('Este comprovante serve para fins de controle e garantia.',W/2,y);
-  // corta a sobra
-  const out=document.createElement('canvas');out.width=W;out.height=Math.min(H,y+60);
-  const o=out.getContext('2d');o.drawImage(cv,0,0);return out}
-async function openRec(id){recSale=sales.find(s=>s.id===id);const cv=await drawReceipt(recSale);
-  recURL=cv.toDataURL('image/png');recImg.src=recURL;recImg._cv=cv;{const c=cli(recSale.cli);recWaBtn.style.display=c&&(c.wpp||c.tel)?'':'none'}dRec.showModal()}
-const recName=()=>`comprovante-lyam-${String(recSale.id).padStart(6,'0')}`;
-function recDownload(){const a=document.createElement('a');a.href=recURL;a.download=recName()+'.png';document.body.appendChild(a);a.click();a.remove()}
-function recPrint(){printArea.innerHTML=`<img src="${recURL}">`;try{window.print()}catch(e){alert('Seu navegador bloqueou a impressão aqui. Use "Baixar PNG".')}}
-// Envia direto para o WhatsApp da cliente: no celular abre a folha de compartilhar com a imagem (escolha WhatsApp);
-// em seguida abre a conversa da cliente com a mensagem pronta. No PC, copia a imagem para colar na conversa.
-async function recWa(){const c=cli(recSale.cli),n=String(recSale.id).padStart(6,'0');
-  const txt=`Olá, ${c.nome.split(' ')[0]}! 🦋 Segue o comprovante da sua compra nº ${n} na Lyam Jóias. Obrigada pela preferência!`;const link=waCli(c,txt);
-  if(!link){alert('Essa cliente não tem WhatsApp cadastrado. Edite a cliente na aba Clientes.');return}
-  try{const blob=await new Promise(r=>recImg._cv.toBlob(r,'image/png'));
-    if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);msg('Comprovante copiado: cole na conversa e envie')}
-    else{recDownload();msg('Comprovante baixado: anexe na conversa')}}catch(e){recDownload();msg('Comprovante baixado: anexe na conversa')}
-  setTimeout(()=>abrirWa(link),400)}
-async function recShare(){try{const blob=await new Promise(r=>recImg._cv.toBlob(r,'image/png'));const f=new File([blob],recName()+'.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Comprovante Lyam Jóias'});return}}catch(e){if(e.name==='AbortError')return}
-  recDownload();msg('Imagem baixada: envie pelo WhatsApp da cliente')}
-
-
-// ---------- Comissões: balanço mensal por vendedora (uso interno) ----------
-let comPays=JSON.parse(store.get('lyam_compays')||'[]');
-const saveComPays=()=>store.set('lyam_compays',JSON.stringify(comPays));
-const isRev=n=>users.some(u=>u.nome===n&&u.perfil==='vendedor');
-const comSale=s=>isRev(s.by)?comissaoOf([s]):0;
-const mesKey=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;
-const mesNome=k=>{const [y,m]=k.split('-');const t=new Date(+y,+m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)};
-
-
-
-// Recebimentos da vendedora: à vista entra no dia da venda; no fiado, a entrada no dia da venda
-// e cada parcela no dia em que a cliente paga. Comissão e repasse acompanham cada recebimento.
-function receipts(vend,Y,M){const out=[],inM=dt=>dt.getFullYear()===Y&&dt.getMonth()===M-1;
-  act_().filter(s=>s.by===vend).forEach(s=>{const t=total(s);if(!t)return;const rate=comSale(s)/t;
-    const add=(dt,val,tipo)=>{if(val>0.009&&inM(dt))out.push({s,date:dt,val,tipo,com:+(val*rate).toFixed(2)})};
-    if(!s.pay.startsWith('Fiado')){add(s.date,t,'À vista');return}
-    const P=parcels.filter(p=>p.sale===s.id&&!p.cancel);add(s.date,+(t-P.reduce((a,p)=>a+p.val,0)).toFixed(2),'Entrada');
-    P.filter(p=>p.paid).forEach(p=>add(p.paid,p.val,'Parcela '+p.n))});
-  return out.sort((a,b)=>a.date-b.date)}
-const aReceberDe=vend=>act_().filter(s=>s.by===vend).reduce((a,s)=>a+parcels.filter(p=>p.sale===s.id&&!p.paid&&!p.cancel).reduce((b,p)=>b+p.val,0),0);
-function comCtx(){if(!cMes.value)cMes.value=mesKey(new Date());
-  const revs=users.filter(u=>u.perfil==='vendedor').map(u=>u.nome);
-  if(gestao()){const cur=cVend.value;cVend.innerHTML=revs.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join('');}
-  const vend=gestao()?cVend.value:me.nome,[Y,M]=cMes.value.split('-').map(Number);
-  const R=receipts(vend,Y,M),S=monthSales(new Date(Y,M-1,1)).filter(s=>s.by===vend);
-  const rec=R.reduce((a,r)=>a+r.val,0),com=+R.reduce((a,r)=>a+r.com,0).toFixed(2);
-  return{vend,R,S,key:cMes.value,rec,com,rep:+(rec-com).toFixed(2),pago:comPays.find(x=>x.vend===vend&&x.mes===cMes.value)}}
-function renderCom(){const {vend,R,S,key,rec,com,rep,pago}=comCtx();
-  if(!vend){balt.innerHTML='<tr><td class="note">Nenhuma vendedora cadastrada. Cadastre em Manutenção → Usuários.</td></tr>';kpisCom.innerHTML='';return}
-  const ar=aReceberDe(vend);
-  cTit.textContent=`Balanço de ${vend} · ${mesNome(key)}`;
-  kpisCom.innerHTML=kpi('Vendido no mês',brl(S.reduce((a,s)=>a+total(s),0)))+kpi('Recebido no mês',brl(rec))+kpi('Comissão (fica com ela)',brl(com))
-    +kpi('Repasse para a loja',brl(rep))+kpi('Fiado a receber',brl(ar))
-    +kpi('Repasse',pago?`Recebido<span style="display:block;font-size:12px;font-weight:500;color:var(--marrom);margin-top:4px">Em ${fmt(new Date(pago.date))} · ${pago.forma} · ${brl(pago.valor)}${pago.valor<rep-0.009?` · Faltam ${brl(rep-pago.valor)}`:''}</span>`:(rep?'Pendente':'Nada a repassar'),pago&&pago.valor>=rep-0.009||!rep?'':'alert');
-  balt.innerHTML='<tr><th>Venda</th><th>Recebido em</th><th>Cliente</th><th>Tipo</th><th>Valor recebido</th><th>Comissão</th><th>Repasse</th></tr>'+
-   (R.map(r=>`<tr><td>Nº ${String(r.s.id).padStart(3,'0')}</td><td>${fmt(r.date)}</td><td>${cli(r.s.cli).nome}</td><td>${r.tipo}</td><td>${brl(r.val)}</td><td><b>${brl(r.com)}</b></td><td>${brl(r.val-r.com)}</td></tr>`).join('')
-    +(R.length?`<tr><td colspan="4"><b>Total do mês</b></td><td><b>${brl(rec)}</b></td><td><b>${brl(com)}</b></td><td><b>${brl(rep)}</b></td></tr>`:'')
-    ||'<tr><td class="note">Nenhum recebimento neste mês. Ao receber uma parcela, ela aparece aqui.</td></tr>');
-  balNote.textContent=`Como funciona: a vendedora fica com a comissão (${cfg.parte}% do lucro de cada venda) e repassa o restante para a loja por Pix. À vista: repassa no mês da venda. Fiado: repassa a entrada e cada parcela conforme a cliente for pagando.`+(ar?` Ainda há ${brl(ar)} de fiado a receber das clientes dela.`:'');
-  if(gestao())btnPagar.textContent=pago?'Desfazer repasse':'Registrar repasse recebido'}
-function pagarCom(){const {vend,R,key,com,rep,pago}=comCtx();
-  if(pago){if(!confirm(`Desfazer o registro do repasse de ${vend} em ${mesNome(key)}?`))return;comPays=comPays.filter(x=>x!==pago);saveComPays();renderCom();return}
-  if(!R.length){alert('Não há recebimentos neste mês.');return}
-  const v=prompt(`Repasse de ${vend} (${mesNome(key)})\nValor esperado: ${brl(rep)}\nValor recebido por Pix (R$):`,rep.toFixed(2).replace('.',','));if(v===null)return;
-  const val=+String(v).replace(/\./g,'').replace(',','.');if(isNaN(val)){alert('Valor inválido');return}
-  comPays.push({vend,mes:key,valor:val,devido:rep,comissao:com,forma:'Pix',date:new Date(),por:me.nome});saveComPays();renderCom();
-  msg(Math.abs(val-rep)<0.01?'Repasse registrado':`Repasse registrado · diferença de ${brl(val-rep)}`)}
-function copyCom(){const {vend,R,key,rec,com,rep,pago}=comCtx();
-  const t=`Comissão ${vend} · ${mesNome(key)}\n\n`+R.map(r=>`Venda Nº ${String(r.s.id).padStart(3,'0')} · ${r.tipo} (${fmt(r.date)}): recebido ${brl(r.val)} · comissão ${brl(r.com)} · repasse ${brl(r.val-r.com)}`).join('\n')
-    +`\n\nRecebido no mês: ${brl(rec)}\nSua comissão: ${brl(com)}\nRepasse para a loja: ${brl(rep)}`+(cfg.pix?`\nPix da loja: ${cfg.pix}`:'')+(pago?`\nRepasse recebido em ${fmt(new Date(pago.date))}: ${brl(pago.valor)}`:'');
-  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Resumo copiado')).catch(()=>prompt('Copie o resumo:',t))}
-function renderAll(){renderWaPref();agendarSync();publish();renderTax();renderInv();renderUsers();renderKpis();renderStockVal();renderLow();renderAniv();renderSales('');renderRec();renderStock('');renderClients('');renderRel();renderCom()}
-function renderKpis(){const A=act_(),m30=A.filter(s=>s.date>d(-30));
-  const today=A.filter(s=>sameDay(s.date,new Date())).reduce((a,s)=>a+total(s),0);
-  const month=m30.reduce((a,s)=>a+total(s),0);
-  const late=openP().filter(p=>p.due<d(0)).reduce((a,p)=>a+p.val,0);
-  // Hierarquia: os dois números do dia (vendas hoje e vencido) em destaque; só dinheiro vencido fica rosa
-  let h=can('pVendas')?kpi('Vendas hoje',brl(today),'big','vendas')+(can('receber')?kpi('Vencido a receber',brl(late),'big'+(late?' alert':''),'receber'):'')+kpi('Vendas · 30 dias',brl(month),'','vendas'):'';
-  if(gestao()){const cost=m30.reduce((a,s)=>a+costOf(s),0);h+=kpi('Margem · 30 dias',month?Math.round((month-cost)/month*100)+'%':'—','','relat')}
-  else{const n=new Date(),R=receipts(me.nome,n.getFullYear(),n.getMonth()+1);h+=kpi('Sua comissão no mês',brl(R.reduce((a,r)=>a+r.com,0)),'','comis')}
-  kpis.innerHTML=h}
-// Valor do estoque: custo só aparece para gestão
-function renderStockVal(){const S=stock.filter(i=>!i.excluido),n=S.reduce((a,i)=>a+i.qty,0);
-  const ok=can('pEstoque');tarjaEst.style.display=stkv.style.display=ok?'':'none';if(!ok){stkv.innerHTML='';return}
-  const dias=cfg.inv?Math.floor((new Date()-new Date(cfg.inv))/864e5):null,go=can('estoque')?'estoque':'';
-  stkv.innerHTML=kpi('Peças em estoque',n,'',go)+(gestao()?kpi('Valor de custo',brl(S.reduce((a,i)=>a+i.cost*i.qty,0)),'',go):'')+kpi('Valor de revenda',brl(S.reduce((a,i)=>a+ep(i)*i.qty,0)),'',go)
-    +(gestao()?kpi('Último inventário',dias===null?'Nunca feito':dias===0?'Hoje':dias===1?'Há 1 dia':`Há ${dias} dias`,dias===null||dias>30?'aviso':'',go):'')}
-// ---------- Inventário: contagem simples com − e + ----------
-let invCnt=JSON.parse(store.get('lyam_invdraft')||'null')||{};
-let invHist=JSON.parse(store.get('lyam_invhist')||'null')||[];
-const invSave=()=>store.set('lyam_invdraft',JSON.stringify(invCnt));
-function invSet(sku,v){invCnt[sku]=Math.max(0,v);invSave();renderInv()}
-function renderInv(){if(!window.invList||!me||!gestao())return;const S=stock.filter(i=>!i.excluido),q=norm(invQ.value);
-  const done=S.filter(i=>invCnt[i.sku]!=null),dif=done.filter(i=>invCnt[i.sku]!==i.qty);
-  invSum.innerHTML=`<span><b>${done.length}</b> de ${S.length} conferidas</span><span class="${dif.length?'bad':''}"><b>${dif.length}</b> com diferença</span>`;
-  invList.innerHTML=S.filter(i=>!q||norm(i.name+' '+i.sku+' '+(i.ref||'')).includes(q)).map(i=>{const c=invCnt[i.sku],has=c!=null,d=has?c-i.qty:0;
-    return `<div class="invrow ${has?(d?'dif':'ok'):''}"><div><b>${i.name}</b><small>${i.sku} · Sistema: ${i.qty}</small></div>
-    <div class="invctl">${has?`<span class="pill ${d?'late':'ok'}">${d?(d>0?'+':'')+d:'✓'}</span>`:`<button class="link" onclick="invSet('${i.sku}',${i.qty})">Bateu</button>`}
-    <div class="qty"><button aria-label="Menos" onclick="invSet('${i.sku}',${has?c:i.qty}-1)">−</button><span>${has?c:'–'}</span><button aria-label="Mais" onclick="invSet('${i.sku}',${has?c:i.qty}+1)">+</button></div></div></div>`}).join('')||'<p class="note">Nenhuma peça encontrada.</p>';
-  invHistT.innerHTML=invHist.length?'<tr><th>Data</th><th>Feito por</th><th>Peças conferidas</th><th>Ajustes</th></tr>'+invHist.slice().reverse().map(h=>`<tr><td>${fmt(new Date(h.date))}</td><td>${h.by}</td><td>${h.n}</td><td>${h.dif.length?h.dif.map(x=>`${x.name} (${x.d>0?'+':''}${x.d})`).join(', '):'Nenhum'}</td></tr>`).join(''):'<tr><td class="note">Nenhum inventário finalizado ainda.</td></tr>'}
-function invReset(){if(!confirm('Apagar a contagem atual e começar de novo?'))return;invCnt={};invSave();renderInv()}
-function invFinish(){const S=stock.filter(i=>!i.excluido),done=S.filter(i=>invCnt[i.sku]!=null);
-  if(!done.length){alert('Nenhuma peça conferida ainda.');return}
-  const falt=S.length-done.length,dif=done.filter(i=>invCnt[i.sku]!==i.qty).map(i=>({sku:i.sku,name:i.name,d:invCnt[i.sku]-i.qty}));
-  if(!confirm((falt?`Ainda faltam ${falt} peças sem conferir (elas ficam como estão).\n`:'')+(dif.length?`${dif.length} peças terão o estoque corrigido.`:'Tudo bateu com o sistema!')+'\n\nFinalizar inventário?'))return;
-  done.forEach(i=>i.qty=invCnt[i.sku]);invHist.push({date:new Date().toISOString(),by:me.nome,n:done.length,dif});store.set('lyam_invhist',JSON.stringify(invHist));
-  cfg.inv=new Date().toISOString();saveCfg();invCnt={};invSave();renderAll();msg('Inventário finalizado')}
-function doInv(){goTab('inv');return;if(!confirm('Registrar que o inventário (contagem das peças) foi feito hoje?'))return;cfg.inv=new Date().toISOString();saveCfg();renderAll();msg('Inventário registrado')}
-function renderBars(){if(!window.bars)return;const days=[...Array(7)].map((_,i)=>d(i-6));
-  const vals=days.map(x=>act_().filter(s=>sameDay(s.date,x)).reduce((a,s)=>a+total(s),0));const max=Math.max(...vals,1);
-  bars.innerHTML=vals.map((v,i)=>`<div title="${brl(v)}" style="height:${Math.max(3,v/max*100)}%"><span>${(w=>w[0].toUpperCase()+w.slice(1))(days[i].toLocaleDateString('pt-BR',{weekday:'short'}))}</span></div>`).join('')}
-function renderLow(){lowt.innerHTML='<tr><th>Peça</th><th>Qtd</th></tr>'+stock.filter(i=>!i.excluido&&i.qty<=5).map(i=>`<tr><td>${i.name}</td><td><span class="pill low">${i.qty}</span></td></tr>`).join('')}
-function renderSales(q){q=q.toLowerCase();
-  const names=s=>s.items.map(x=>item(x.sku).name);
-  salest.innerHTML='<tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Peças</th><th>Qtd</th><th>Pagamento</th><th>Vendedora</th><th>Total</th><th>Comissão</th><th></th></tr>'+
-  sales.filter(s=>(cli(s.cli).nome+names(s).join(' ')).toLowerCase().includes(q)).sort((a,b)=>b.date-a.date)
-   .map(s=>{const n=names(s),lbl=n[0]+(n.length>1?` <small>+${n.length-1}</small>`:'');
-    return `<tr${s.cancel?' style="opacity:.6"':''}><td>${String(s.id).padStart(3,'0')}</td><td>${fmt(s.date)}</td><td>${cli(s.cli).nome}</td><td title="${n.join(', ')}">${lbl}</td><td>${qtyOf(s)}</td><td>${s.pay}</td><td>${s.by}</td>
-    <td>${s.cancel?'<span class="pill cx">'+brl(total(s))+'</span> <small>Cancelada</small>':brl(total(s))+(s.disc?` <small>(−${brl(s.disc)})</small>`:'')}</td>
-    <td>${!s.cancel&&isRev(s.by)&&(gestao()||s.by===me.nome)?brl(comSale(s)):'—'}</td>
-    <td><button class="dots" aria-label="Opções da venda" onclick="saleMenu(event,${s.id})">⋯</button></td></tr>`}).join('')}
-function renderRec(){const o=openP(),late=o.filter(p=>p.due<d(0)),wk=o.filter(p=>p.due>=d(0)&&p.due<=d(7));
-  kpisR.innerHTML=kpi('Total a receber',brl(o.reduce((a,p)=>a+p.val,0)))+kpi('Vencido',brl(late.reduce((a,p)=>a+p.val,0)),late.length?'alert':'')+kpi('Próximos 7 dias',brl(wk.reduce((a,p)=>a+p.val,0)));
-  parct.innerHTML='<tr><th>Vencimento</th><th>Cliente</th><th>Parcela</th><th>Valor</th><th>Situação</th><th>Atraso</th><th></th></tr>'+
-  parcels.filter(p=>!p.cancel).sort((a,b)=>(!!a.paid-!!b.paid)||(a.due-b.due)).map(p=>{const k=parcels.indexOf(p),st=p.paid?'<span class="pill paid">Pago '+fmt(p.paid)+'</span>':p.due<d(0)?'<span class="pill late">Vencida</span>':'<span class="pill ok">Em aberto</span>';
-   return `<tr><td>${fmt(p.due)}</td><td>${cli(p.cli).nome}</td><td>${p.n}</td><td>${brl(p.val)}</td><td>${st}</td><td>${!p.paid&&p.due<d(0)?Math.round((d(0)-p.due)/864e5)+' dias':'—'}</td>
-   <td style="white-space:nowrap">${p.paid?'':`<button class="link" onclick="cobrar(${k})"><i class="i i-chat"></i>Cobrar</button><button class="link" onclick="pay(${k})">Receber</button>`}</td></tr>`}).join('')}
-// Cobrança pelo WhatsApp da cliente, com mensagem pronta e educada
-function cobrar(k){const p=parcels[k],c=cli(p.cli),late=p.due<d(0);
-  const t=fill(late?cfg.msgs.atraso:cfg.msgs.lembrete,{nome:first(c.nome),parcela:p.n,valor:brl(p.val),vencimento:fmt(p.due)});
-  const u=waCli(c,t);if(!u){alert(c.nome+' não tem WhatsApp cadastrado');return}abrirWa(u)}
-function pay(i){parcels[i].paid=new Date();renderAll()}
-function renderStock(q){q=q.toLowerCase();const g=gestao();
-  stockt.innerHTML=`<tr><th></th><th>SKU</th><th>Peça</th><th>Material</th>${g?'<th>Custo</th><th>Margem</th>':''}<th>Preço</th><th>Qtd</th>${g?'<th>Catálogo</th>':''}<th></th></tr>`+
-  stock.filter(i=>!i.excluido&&(i.sku+i.name+i.cat+(i.ref||'')).toLowerCase().includes(q)).map(i=>`<tr><td>${fotosOf(i)[0]?`<img class="thumb" src="${fotosOf(i)[0]}">`:`<span class="thumb">${i.name[0]}</span>`}</td><td>${i.sku}</td><td>${i.name}<small class="mob">${i.sku} · ${i.cat}</small>${i.ref?`<br><small class="note">Cód. Rommanel ${esc(i.ref)}</small>`:''}</td><td>${i.cat}</td>${g?`<td>${brl(i.cost)}</td><td>${Math.round((i.price-i.cost)/i.price*100)}%</td>`:''}<td class="preco">${i.promo&&i.promo<i.price?`<s>${brl(i.price)}</s>${brl(i.promo)}<span class="esp">Especial</span>`:brl(i.price)}</td><td><span class="pill ${i.qty<=5&&!i.enc?'low':'ok'}">${i.qty}</span>${i.enc?'<span class="esp">Encomenda</span>':''}</td>${g?`<td><button class="sw ${i.vitrine?'on':''}" role="switch" aria-checked="${i.vitrine}" aria-label="Mostrar no catálogo" title="Aparece no catálogo" onclick="toggleVit('${i.sku}')"></button></td>`:''}<td><button class="dots" aria-label="Opções da peça" onclick="openMenu(event,'${i.sku}')">⋯</button></td></tr>`).join('')}
-function renderClients(q){q=q.toLowerCase();
-  clit.innerHTML='<tr><th>Cliente</th><th>WhatsApp</th><th>Endereço</th><th>Aniversário</th><th>Compras</th><th>Em aberto</th><th></th></tr>'+
-  clients.filter(c=>c.nome.toLowerCase().includes(q)).map(c=>{const n=act_().filter(s=>s.cli===c.id).length,ab=openP().filter(p=>p.cli===c.id).reduce((a,p)=>a+p.val,0);
-   const an=c.aniv?c.aniv.slice(8,10)+'/'+c.aniv.slice(5,7):'—';
-   return `<tr><td>${c.nome}</td><td>${c.wpp||'—'}</td><td>${c.end||'—'}</td><td>${an}</td><td>${n}</td><td>${ab?'<span class="pill late">'+brl(ab)+'</span>':'—'}</td><td><button class="dots" aria-label="Opções da cliente" onclick="cliMenu(event,${c.id})">⋯</button></td></tr>`}).join('')}
-// Aniversariantes do mês com mensagem de parabéns
-function renderAniv(){const m=new Date().getMonth()+1,hoje=new Date().getDate();
-  const l=clients.filter(c=>c.aniv&&+c.aniv.slice(5,7)===m).sort((a,b)=>+a.aniv.slice(8,10)-+b.aniv.slice(8,10));
-  anivt.innerHTML=l.length?'<tr><th>Dia</th><th>Cliente</th><th>WhatsApp</th><th></th></tr>'+l.map(c=>{const dia=+c.aniv.slice(8,10);
-    return `<tr><td>${String(dia).padStart(2,'0')}/${String(m).padStart(2,'0')}${dia===hoje?' <span class="pill paid">Hoje</span>':''}</td><td>${c.nome}</td><td style="white-space:nowrap">${c.wpp||'—'}</td>
-    <td><button class="link" onclick="parabens(${c.id})"><i class="i i-gift"></i>Mandar parabéns</button></td></tr>`}).join('')
-    :'<tr><td class="note" style="text-align:left">Nenhuma cliente faz aniversário este mês.</td></tr>'}
-function parabens(id){const c=cli(id),u=waCli(c,fill(cfg.msgs.aniversario,{nome:first(c.nome)}));
-  if(!u){alert(c.nome+' não tem WhatsApp cadastrado');return}abrirWa(u)}
-let saleLines=[];
-function openSale(){sCli.value='';sCliQ.value='';nNome.value='';nWpp.value='';cliMode('busca');sCliPick.style.display='none';sCliQ.style.display='';sCliList.classList.remove('show');
-  sBy.innerHTML=users.map(u=>`<option ${u.nome===me.nome?'selected':''}>${u.nome}</option>`).join('');sBy.disabled=!gestao();
-  sN.innerHTML=[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('');sN.value=3;sEnt.value=0;sDisc.value=0;sDiscT.value='r';sPay.selectedIndex=0;
-  saleLines=[];addLine();dSale.showModal()}
-const avail=()=>stock.filter(i=>(i.qty>0||i.enc)&&!i.excluido);
-const qtyTxt=i=>i.qty>0?`(${i.qty})`:'(sob encomenda)';
-// ---- Cliente: procurar ou cadastrar na hora
-function cliMode(m){cmBusca.classList.toggle('on',m==='busca');cmNova.classList.toggle('on',m==='nova');cliBusca.style.display=m==='busca'?'grid':'none';cliNova.style.display=m==='nova'?'grid':'none';if(m==='nova')setTimeout(()=>nNome.focus(),50)}
-const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function cliSug(){const q=norm(sCliQ.value),qd=sCliQ.value.replace(/\D/g,'');
-  const l=clients.filter(c=>!q||norm(c.nome).includes(q)||(qd&&String(c.wpp||'').replace(/\D/g,'').includes(qd))).slice(0,8);
-  sCliList.innerHTML=l.length?l.map(c=>`<button type="button" onclick="pickCli(${c.id})">${c.nome}<small>${c.wpp||''}</small></button>`).join(''):`<p>Nenhuma cliente encontrada. Toque em Nova cliente.</p>`;sCliList.classList.add('show')}
-function pickCli(id){const c=cli(id);sCli.value=id;sCliList.classList.remove('show');sCliQ.style.display='none';sCliPick.style.display='flex';
-  sCliPick.innerHTML=`<span><i class="i i-user"></i>${c.nome}</span><button type="button" onclick="unpickCli()">Trocar</button>`}
-function unpickCli(){sCli.value='';sCliPick.style.display='none';sCliQ.style.display='';sCliQ.value='';sCliQ.focus();cliSug()}
-// ---- Peça: procurar por nome ou SKU
-function pieceSug(k,inp){const q=norm(inp.value),a=avail().filter(i=>!q||norm(i.name+' '+i.sku+' '+(i.ref||'')).includes(q));
-  saleLines[k].q=inp.value;if(a.length){saleLines[k].sku=a[0].sku;saleLines[k].tam=(a[0].tam||[])[0]||null}
-  drawLines();const n=sLines.querySelectorAll('.line .q input')[k];n.focus();n.setSelectionRange(n.value.length,n.value.length)}
-function addLine(){const a=avail();if(!a.length){alert('Sem peças em estoque');return}saleLines.push({sku:a[0].sku,qty:1,tam:(a[0].tam||[])[0]||null});drawLines()}
-function drawLines(){sLines.innerHTML=saleLines.map((l,k)=>{const it=item(l.sku),t=(it.tam||[]).length;
-  const q=norm(l.q),A=avail().filter(i=>!q||norm(i.name+' '+i.sku+' '+(i.ref||'')).includes(q));
-  return `<div class="line${t?' t':''}"><div class="q"><input placeholder="Procurar peça ${k+1} por nome ou SKU" value="${l.q||''}" autocomplete="off" oninput="pieceSug(${k},this)"></div>
-  <label class="q">Peça ${k+1}<select class="pc" onchange="saleLines[${k}].sku=this.value;saleLines[${k}].tam=(pieceOf(this.value).tam||[])[0]||null;drawLines()">${A.map(i=>`<option value="${i.sku}" ${i.sku===l.sku?'selected':''}>${i.sku} · ${i.name} · ${brl(ep(i))} ${qtyTxt(i)}</option>`).join('')}</select></label>
-  ${t?`<label>Tamanho<select onchange="saleLines[${k}].tam=this.value">${it.tam.map(x=>`<option ${x===l.tam?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
-  <label>Qtd<input type="number" min="1" value="${l.qty}" oninput="saleLines[${k}].qty=Math.max(1,+this.value||1);saleSum()"></label>
-  <button type="button" class="rm" aria-label="Remover peça" onclick="saleLines.splice(${k},1);drawLines()" ${saleLines.length<2?'disabled':''}>✕</button></div>`}).join('');saleSum()}
-function saleCalc(){const g=saleLines.reduce((a,l)=>a+ep(item(l.sku))*l.qty,0),v=+sDisc.value||0;
-  const disc=Math.min(g,sDiscT.value==='p'?Math.round(g*v)/100:v);return{g,disc,t:+(g-disc).toFixed(2)}}
-function saleSum(){const {g,disc,t}=saleCalc(),f=sPay.value.startsWith('Fiado');fiado.style.display=f?'grid':'none';
-  let h=(disc?`Subtotal ${brl(g)} · Desconto ${brl(disc)}<br>`:'')+`Total <b>${brl(t)}</b>`;
-  if(f){const rest=Math.max(0,t-(+sEnt.value||0)),n=+sN.value;h+=` · Entrada ${brl(+sEnt.value||0)}<br>${n}× de <b>${brl(rest/n)}</b>, 1º vencimento em ${fmt(d(30))}`}
-  sSum.innerHTML=h}
-function saveSale(e){e.preventDefault();
-  // agrupa a mesma peça/tamanho e confere estoque de tudo antes de gravar (tudo ou nada)
-  const need={};for(const l of saleLines)need[l.sku]=(need[l.sku]||0)+l.qty;
-  for(const k in need)if(need[k]>item(k).qty&&!item(k).enc){alert(`Estoque insuficiente: ${item(k).name} (tem ${item(k).qty})`);return}
-  let c=+sCli.value;
-  if(cliNova.style.display!=='none'){if(!nNome.value.trim()){alert('Digite o nome da cliente');nNome.focus();return}
-    c=Math.max(0,...clients.map(x=>x.id))+1;clients.push({id:c,nome:nNome.value.trim(),tel:'',wpp:fmtTel(nWpp.value),end:'',aniv:''})}
-  else if(!c){alert('Escolha a cliente');sCliQ.focus();return}
-  const {disc,t}=saleCalc(),id=Math.max(0,...sales.map(x=>x.id))+1;
-  // Sob encomenda: baixa só o que havia em estoque; o resto fica como encomenda (não volta ao estoque se cancelar)
-  const tira={};for(const k in need)tira[k]=Math.min(need[k],item(k).qty);const sobra={...tira};
-  const items=saleLines.map(l=>{const st=Math.min(l.qty,sobra[l.sku]);sobra[l.sku]-=st;return {sku:l.sku,qty:l.qty,tam:l.tam,price:ep(item(l.sku)),cost:item(l.sku).cost,...(st<l.qty?{enc:l.qty-st}:{})}});
-  for(const k in tira)item(k).qty-=tira[k];
-  sales.push({id,date:new Date(),cli:c,items,disc,pay:sPay.value,by:sBy.value||me.nome});
-  if(sPay.value.startsWith('Fiado')){const rest=Math.max(0,t-(+sEnt.value||0)),n=+sN.value,base=Math.floor(rest/n*100)/100;
-    for(let k=1;k<=n;k++)parcels.push({sale:id,cli:c,n:k+'/'+n,due:d(30*k),val:k<n?base:+(rest-base*(n-1)).toFixed(2),paid:null})}
-  dSale.close();renderAll();msg('Venda registrada');setTimeout(()=>openRec(id),250)} // termina no comprovante, pronto para enviar
-// ---------- Entrada de mercadoria (lote) ----------
-let entLines=[];
-function openEnt(){entLines=[];addELine();dEnt.querySelector('form').reset();drawE();dEnt.showModal()}
-const liveStock=()=>stock.filter(i=>!i.excluido);
-function addELine(){const i=liveStock()[0];entLines.push({sku:i.sku,qty:1,cost:i.cost,q:'',novo:false,n:{name:'',cat:cfg.mats[0],grp:cfg.grps[0],price:''}});drawE()}
-function eMode(k,novo){entLines[k].novo=novo;drawE()}
-function eSug(k,inp){const q=norm(inp.value),a=liveStock().filter(i=>!q||norm(i.name+' '+i.sku+' '+(i.ref||'')).includes(q));entLines[k].q=inp.value;
-  if(a.length){entLines[k].sku=a[0].sku;entLines[k].cost=a[0].cost}drawE();const n=eLines.querySelectorAll('.eq')[k];n.focus();n.setSelectionRange(n.value.length,n.value.length)}
-function drawE(){eLines.innerHTML=entLines.map((l,k)=>{const q=norm(l.q),A=liveStock().filter(i=>!q||norm(i.name+' '+i.sku+' '+(i.ref||'')).includes(q));
-  const head=`<div class="q ehead"><b>Peça ${k+1}</b><div class="cmode sm"><button type="button" class="${l.novo?'':'on'}" onclick="eMode(${k},false)"><i class="i i-search"></i>Procurar</button><button type="button" class="${l.novo?'on':''}" onclick="eMode(${k},true)"><i class="i i-plus"></i>Peça nova</button></div></div>`;
-  const body=l.novo?`<label class="q">Nome da peça<input value="${esc(l.n.name)}" placeholder="Ex.: Brinco Gota" oninput="entLines[${k}].n.name=this.value"></label>
-    <div class="q two"><label>Material<select onchange="entLines[${k}].n.cat=this.value;drawE()">${cfg.mats.map(m=>`<option ${m===l.n.cat?'selected':''}>${m}</option>`).join('')}</select></label>
-    <label>Categoria<select onchange="entLines[${k}].n.grp=this.value">${cfg.grps.map(g=>`<option ${g===l.n.grp?'selected':''}>${g}</option>`).join('')}</select></label></div>
-    ${isRom(l.n.cat)?`<label class="q">Código Rommanel · opcional<input value="${esc(l.n.ref||'')}" placeholder="Ex.: 526817" oninput="entLines[${k}].n.ref=this.value"></label>`:''}
-    <label class="q">Preço de venda (R$)<input type="number" min="0" step="0.01" value="${l.n.price}" oninput="entLines[${k}].n.price=this.value"></label>`
-   :`<div class="q"><input class="eq" placeholder="Procurar por nome ou SKU" value="${esc(l.q)}" autocomplete="off" oninput="eSug(${k},this)"></div>
-    <label class="q"><select onchange="entLines[${k}].sku=this.value;entLines[${k}].cost=pieceOf(this.value).cost;drawE()">${A.map(i=>`<option value="${i.sku}" ${i.sku===l.sku?'selected':''}>${i.sku} · ${i.name} (${i.qty})</option>`).join('')||'<option>Nenhuma peça encontrada</option>'}</select></label>`;
-  return `<div class="line t eline">${head}${body}
-  <label>Custo un. (R$)<input type="number" min="0" step="0.01" value="${l.cost}" oninput="entLines[${k}].cost=+this.value||0;eTot()"></label>
-  <label>Qtd<input type="number" min="1" value="${l.qty}" oninput="entLines[${k}].qty=Math.max(1,+this.value||1);eTot()"></label>
-  <button type="button" class="rm" aria-label="Remover" onclick="entLines.splice(${k},1);drawE()" ${entLines.length<2?'disabled':''}>✕</button></div>`}).join('');eTot()}
-function eTot(){const q=entLines.reduce((a,l)=>a+l.qty,0),v=entLines.reduce((a,l)=>a+l.qty*l.cost,0);eSum.innerHTML=`${q} peças · Valor do lote <b>${brl(v)}</b>`}
-function saveEnt(e){e.preventDefault();const f=eForn.value.trim();
-  for(const l of entLines)if(l.novo&&(!l.n.name.trim()||!(+l.n.price>0))){alert('Peça nova: preencha o nome e o preço de venda');return}
-  // cria as peças novas (entram com estoque zero e recebem a quantidade do lote abaixo)
-  for(const l of entLines)if(l.novo){const sku=skuPre(l.n.cat)+'-'+String(stock.length+1).padStart(3,'0');
-    stock.push({sku,name:l.n.name.trim()[0].toUpperCase()+l.n.name.trim().slice(1),cat:l.n.cat,grp:l.n.grp,cost:l.cost,price:+l.n.price,qty:0,vitrine:false,tam:[],fotos:[],ref:isRom(l.n.cat)?(l.n.ref||'').trim():''});l.sku=sku}
-  for(const l of entLines){const i=item(l.sku),q0=i.qty;i.cost=+(((q0*i.cost)+(l.qty*l.cost))/(q0+l.qty)).toFixed(2);i.qty+=l.qty;
-    movs.push({date:new Date(),tipo:'entrada',sku:l.sku,qty:l.qty,cost:l.cost,forn:f,by:me.nome})}
-  dEnt.close();renderAll();msg(entLines.some(l=>l.novo)?'Entrada registrada · peças novas ficam fora do catálogo até você ativar':'Entrada registrada')}
-// ---------- Cancelar venda: devolve estoque e anula parcelas em aberto ----------
-function cancelSale(id){const s=sales.find(x=>x.id===id);if(s.cancel)return;
-  const pagas=parcels.filter(p=>p.sale===id&&p.paid&&!p.cancel);
-  if(!confirm(`Cancelar a venda nº ${String(id).padStart(6,'0')} de ${cli(s.cli).nome}?\nAs peças voltam ao estoque e as parcelas em aberto são anuladas.`+(pagas.length?`\n\nAtenção: ${pagas.length} parcela(s) já paga(s) (${brl(pagas.reduce((a,p)=>a+p.val,0))}). A devolução desse valor é feita à parte.`:'')))return;
-  s.items.forEach(x=>{const i=item(x.sku);i.qty+=x.qty-(x.enc||0);i.excluido=false});
-  parcels.forEach(p=>{if(p.sale===id&&!p.paid)p.cancel=true});
-  s.cancel={date:new Date(),by:me.nome};renderAll();msg('Venda cancelada')}
-// ---------- Relatórios e comissão ----------
-// Regra da Lyam: investimento = X% da venda; lucro = venda − investimento; revendedora fica com Y% do lucro.
-// Comissão = parte da revendedora × lucro. Lucro = valor vendido (já com desconto) − investimento.
-// Investimento: custo real das peças vendidas (padrão) ou um % fixo da venda.
-const investOf=list=>cfg.base==='custo'?list.reduce((a,s)=>a+costOf(s),0):list.reduce((a,s)=>a+total(s),0)*cfg.invest/100;
-const lucroOf=list=>list.reduce((a,s)=>a+total(s),0)-investOf(list);
-const comissaoOf=list=>+Math.max(0,lucroOf(list)*cfg.parte/100).toFixed(2);
-const monthSales=dt=>act_().filter(s=>s.date.getFullYear()===dt.getFullYear()&&s.date.getMonth()===dt.getMonth());
-function renderRel(){if(!gestao())return;if(!rMes.value){const n=new Date();rMes.value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`}
-  const [Y,M]=rMes.value.split('-').map(Number),dt=new Date(Y,M-1,1),S=monthSales(dt),inM=x=>x.getFullYear()===Y&&x.getMonth()===M-1;
-  const bruto=S.reduce((a,s)=>a+gross(s),0),desc=S.reduce((a,s)=>a+(s.disc||0),0),liq=bruto-desc,custo=S.reduce((a,s)=>a+costOf(s),0);
-  const receb=parcels.filter(p=>p.paid&&inM(p.paid)).reduce((a,p)=>a+p.val,0),canc=sales.filter(s=>s.cancel&&inM(s.date)).length;
-  const ent=movs.filter(m=>m.tipo==='entrada'&&inM(m.date));
-  kpisRel.innerHTML=kpi('Vendas líquidas',brl(liq))+kpi('Descontos dados',brl(desc))+kpi('Custo das peças',brl(custo))+kpi('Lucro bruto',brl(liq-custo))
-    +kpi('Fiado recebido no mês',brl(receb))+kpi('Vendas',S.length+(canc?` <small style="font-size:12px;font-weight:500">(${canc} cancelada${canc>1?'s':''})</small>`:''));
-  const rev=users.filter(u=>u.perfil==='vendedor').map(u=>u.nome);
-  const nomes=[...new Set([...rev,...S.map(s=>s.by)])];
-  comt.innerHTML=`<tr><th>Vendedora</th><th>Vendido</th><th>Recebido</th><th>Comissão</th><th>Repasse</th></tr>`+nomes.map(n=>{const L=S.filter(s=>s.by===n),v=L.reduce((a,s)=>a+total(s),0),isR=rev.includes(n);
-    const R=isR?receipts(n,Y,M):[],rc=R.reduce((a,r)=>a+r.val,0),cm=R.reduce((a,r)=>a+r.com,0);
-    return `<tr><td>${n}</td><td>${brl(v)}</td><td>${isR?brl(rc):'—'}</td><td>${isR?'<b>'+brl(cm)+'</b>':'<small>Loja</small>'}</td><td>${isR?brl(rc-cm):'—'}</td></tr>`}).join('');
-  comNote.textContent=(cfg.base==='custo'?'Regra: de cada venda, valor vendido menos o custo das peças; ':`Regra: do valor vendido sai ${cfg.invest}% de investimento; `)+`o lucro é dividido ${cfg.parte}% para a revendedora e ${100-cfg.parte}% para a loja. Fiado entra conforme a cliente paga. Vendas canceladas não entram.`;
-  const top={};S.forEach(s=>s.items.forEach(x=>{top[x.sku]=top[x.sku]||{q:0,v:0};top[x.sku].q+=x.qty;top[x.sku].v+=x.qty*x.price}));
-  topt.innerHTML='<tr><th>Peça</th><th>Qtd</th><th>Valor</th></tr>'+(Object.entries(top).sort((a,b)=>b[1].q-a[1].q).slice(0,8).map(([k,v])=>`<tr><td>${item(k).name}</td><td>${v.q}</td><td>${brl(v.v)}</td></tr>`).join('')||'<tr><td class="note">Sem vendas no mês.</td></tr>');
-  entt.innerHTML='<tr><th>Data</th><th>Peça</th><th>Fornecedor</th><th>Qtd</th><th>Custo un.</th><th>Total</th><th>Por</th></tr>'+(ent.map(m=>`<tr><td>${fmt(m.date)}</td><td>${item(m.sku).name}</td><td>${m.forn}</td><td>${m.qty}</td><td>${brl(m.cost)}</td><td>${brl(m.qty*m.cost)}</td><td>${m.by}</td></tr>`).join('')||'<tr><td class="note">Nenhuma entrada no mês.</td></tr>')}
-function saveMsgs(e){e.preventDefault();cfg.msgs={aniversario:mAniv.value.trim(),lembrete:mLemb.value.trim(),atraso:mAtr.value.trim()};saveCfg();msg('Mensagens salvas')}
-function resetMsgs(){if(!confirm('Voltar as três mensagens para o texto padrão?'))return;cfg.msgs={...MSG_PADRAO};saveCfg();renderUsers();msg('Textos padrão restaurados')}
-function saveCom(e){e.preventDefault();cfg.pix=cfgPix.value.trim();cfg.base=cfgBase.value;cfg.invest=+cfgInv.value;cfg.parte=+cfgParte.value;saveCfg();renderAll();msg('Regra de comissão salva')}
-// ---------- Backup ----------
-function backupDown(){const data={versao:1,gerado:new Date(),stock,clients,sales,parcels,movs,users,cfg,comPays};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
-  a.download=`backup-lyam-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();msg('Backup baixado')}
-function backupUp(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const b=JSON.parse(r.result,(k,v)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(v)?new Date(v):v);
-    if(!b.stock||!b.sales)throw 0;if(!confirm('Restaurar este backup? Os dados atuais serão substituídos.'))return;
-    ({stock,clients,sales,parcels,movs,users}=b);comPays=b.comPays||[];saveComPays();cfg=Object.assign(cfg,b.cfg||{});saveUsers();saveCfg();renderAll();msg('Backup restaurado')}catch(e){alert('Arquivo de backup inválido')}};r.readAsText(f);inp.value=''}
-let fotosTmp=[];
-// Protótipo: fotos ficam na memória. Versão final: Apps Script salva no Drive (pasta Lyam-Fotos) e guarda os ids na aba Produtos.
+// ---------- Grade ----------
 const fotosOf=i=>i.fotos&&i.fotos.length?i.fotos:(i.foto?[i.foto]:[]);
-function drawFotos(){iPrev.innerHTML=fotosTmp.map((f,k)=>`<div><img src="${f}" alt="">${k?`<button type="button" class="mv" aria-label="Usar como capa" onclick="capaFoto(${k})"><i class="i i-star"></i></button>`:'<span class="capa">Capa</span>'}<button type="button" aria-label="Remover foto" onclick="fotosTmp.splice(${k},1);drawFotos()">✕</button></div>`).join('')+(fotosTmp.length<6?`<div class="add" role="button" onclick="iFoto.click()"><i class="i i-camera"></i>Adicionar fotos</div>`:'')}
-function capaFoto(k){fotosTmp.unshift(...fotosTmp.splice(k,1));drawFotos()}
-function loadFoto(inp){const fs=[...inp.files].slice(0,6-fotosTmp.length);if(inp.files.length>fs.length)msg('Máximo de 6 fotos por peça');
-  fs.forEach(f=>{const r=new FileReader();r.onload=()=>reduzFoto(r.result).then(u=>{fotosTmp.push(u);drawFotos()});r.readAsDataURL(f)});inp.value=''}
-// Foto de celular tem 3–5 MB: reduz para no máximo 1200 px (JPEG) antes de salvar/enviar ao Drive
-function reduzFoto(url,max=1200){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));
-  if(k===1&&url.length<400000)return ok(url);const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.onerror=()=>ok(url);im.src=url})}
-// Preço especial: em R$ ou por % de desconto (um completa o outro)
-const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const r2=v=>Math.round(v*100)/100;
-function pmCalc(src){const P=+iPrice.value;if(!P)return;
-  if(src==='pct'){if(iPromoP.value!=='')iPromo.value=r2(P*(1-iPromoP.value/100)).toFixed(2)}
-  else iPromoP.value=iPromo.value!==''?r2((1-iPromo.value/P)*100):''}
-// Prefixo do SKU pelo material: 1ª letra + 1ª consoante seguinte (Prata → PR, Rommanel → RM)
-const skuPre=m=>{const t=norm(m).toUpperCase().replace(/[^A-Z]/g,'');const c=t.slice(1).match(/[^AEIOU]/);return (t[0]||'X')+(c?c[0]:(t[1]||'X'))};
-function fillPieceSelects(cat,grp){const add=(L,v)=>v&&!L.includes(v)?[...L,v]:L;
-  iCat.innerHTML=add(cfg.mats,cat).map(m=>`<option ${m===cat?'selected':''}>${m}</option>`).join('');
-  iGrp.innerHTML=add(cfg.grps,grp).map(g=>`<option ${g===grp?'selected':''}>${g}</option>`).join('')}
-// ---------- Manutenção → Peças: materiais e categorias editáveis ----------
-function renderTax(){if(!window.matList)return;const use=(k,v)=>stock.filter(i=>!i.excluido&&i[k]===v).length;
-  const chips=(L,k,key)=>L.map((v,n)=>`<span class="tchip"><button type="button" class="tname" title="Renomear" onclick="taxRen('${key}',${n})">${v}</button><small>${use(k,v)}</small><button type="button" class="tx" aria-label="Remover" onclick="taxDel('${key}',${n})">✕</button></span>`).join('');
-  matList.innerHTML=chips(cfg.mats,'cat','mats');grpList.innerHTML=chips(cfg.grps,'grp','grps')}
-function taxAdd(key,inp){const v=inp.value.trim();if(!v)return;if(cfg[key].some(x=>norm(x)===norm(v))){alert('Esse nome já existe');return}
-  const cap=v[0].toUpperCase()+v.slice(1);cfg[key].push(cap);saveCfg();inp.value='';renderTax();msg('Adicionado')}
-function taxRen(key,n){const old=cfg[key][n],v=(prompt('Novo nome:',old)||'').trim();if(!v||v===old)return;const cap=v[0].toUpperCase()+v.slice(1);
-  cfg[key][n]=cap;const k=key==='mats'?'cat':'grp';stock.forEach(i=>{if(i[k]===old)i[k]=cap});saveCfg();renderAll();msg('Renomeado nas peças também')}
-function taxDel(key,n){const v=cfg[key][n],k=key==='mats'?'cat':'grp',u=stock.filter(i=>!i.excluido&&i[k]===v).length;
-  if(u){alert(`Não dá para remover: ${u} peça(s) usam "${v}". Troque nelas primeiro ou renomeie.`);return}
-  if(cfg[key].length<2){alert('Precisa ter pelo menos uma opção');return}
-  if(!confirm(`Remover "${v}"?`))return;cfg[key].splice(n,1);saveCfg();renderTax()}
-// Código Rommanel: aparece só quando o material é Rommanel; também serve na busca
-const isRom=m=>norm(m).includes('rommanel');
-function refShow(){iRefW.style.display=isRom(iCat.value)?'':'none'}
-let editSku=null;
-const tamList=()=>iTam.value.split(',').map(t=>t.trim()).filter(Boolean);
-function openItem(sku){editSku=sku||null;fotosTmp=[];dItem.querySelector('form').reset();fillPieceSelects(sku?item(sku).cat:cfg.mats[0],sku?item(sku).grp:cfg.grps[0]);setTimeout(refShow);
-  iTitle.textContent=sku?'Editar peça':'Nova peça';
-  if(sku){const i=item(sku);iName.value=i.name;iCat.value=i.cat;iCost.value=i.cost;iPrice.value=i.price;iQty.value=i.qty;iGrp.value=i.grp||'Brincos';iVit.checked=!!i.vitrine;iRef.value=i.ref||'';iEnc.checked=!!i.enc;iTam.value=(i.tam||[]).join(', ');iPromo.value=i.promo||'';pmCalc('val');
-    fotosTmp=[...fotosOf(i)]}
-  drawFotos();  dItem.showModal()}
-// Menu ⋯ de cada peça
-function openMenu(ev,sku){ev.stopPropagation();const g=gestao(),i=item(sku);
-  menu.innerHTML=(g?`<button onclick="act('edit','${sku}')"><i class="i i-pencil"></i>Editar peça</button><button onclick="act('qty','${sku}')"><i class="i i-box"></i>Ajustar estoque</button>
-    <button onclick="act('vit','${sku}')">${i.vitrine?'<i class="i i-eyeoff"></i>Tirar do catálogo':'<i class="i i-eye"></i>Mostrar no catálogo'}</button>`:'')+
-   (i.vitrine?`<button onclick="act('link','${sku}')"><i class="i i-link"></i>Copiar link da peça</button>`:'')+
-   (g?`<hr><button class="danger" onclick="act('del','${sku}')"><i class="i i-trash"></i>Excluir peça</button>`:'')||'<button disabled>Sem opções</button>';
-  const r=ev.currentTarget.getBoundingClientRect();menu.classList.add('show');
-  const w=menu.offsetWidth,h=menu.offsetHeight;
-  menu.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';
-  menu.style.top=(r.bottom+h+8>innerHeight?r.top-h-6:r.bottom+6)+'px'}
-document.addEventListener('click',()=>menu.classList.remove('show'));
-function act(a,sku){menu.classList.remove('show');const i=item(sku);
-  if(a==='edit')openItem(sku);
-  if(a==='vit')toggleVit(sku);
-  if(a==='link')copyLink(sku);
-  if(a==='qty'){const v=prompt(`Estoque de ${i.name}\nAtual: ${i.qty}\nDigite +2 para entrada, -1 para saída, ou o número final:`);if(v===null||!v.trim())return;
-    const t=v.trim(),n=parseInt(t,10);if(isNaN(n)){alert('Valor inválido');return}
-    const novo=/^[+-]/.test(t)?i.qty+n:n;if(novo<0){alert('O estoque não pode ficar negativo');return}
-    i.qty=novo;renderAll();msg('Estoque de '+i.name+': '+novo)}
-  if(a==='del'){if(!confirm(`Excluir ${i.name}? Ela some do estoque e do catálogo. As vendas antigas continuam no histórico.`))return;
-    i.excluido=true;renderAll();msg('Peça excluída')}}
-function saveItem(e){e.preventDefault();
-  if(editSku){Object.assign(item(editSku),{name:iName.value,cat:iCat.value,cost:+iCost.value,price:+iPrice.value,qty:+iQty.value,fotos:[...fotosTmp],foto:fotosTmp[0]||null,grp:iGrp.value,vitrine:iVit.checked,tam:tamList(),enc:iEnc.checked,ref:isRom(iCat.value)?iRef.value.trim():'',promo:+iPromo.value&&+iPromo.value<+iPrice.value?+iPromo.value:null});
-    editSku=null;fotosTmp=[];dItem.close();renderAll();msg('Peça atualizada');return}
-  const pre=skuPre(iCat.value);
-  stock.push({sku:pre+'-'+String(stock.length+1).padStart(3,'0'),name:iName.value,cat:iCat.value,cost:+iCost.value,price:+iPrice.value,qty:+iQty.value,fotos:[...fotosTmp],foto:fotosTmp[0]||null,grp:iGrp.value,vitrine:iVit.checked,tam:tamList(),enc:iEnc.checked,ref:isRom(iCat.value)?iRef.value.trim():'',promo:+iPromo.value&&+iPromo.value<+iPrice.value?+iPromo.value:null});fotosTmp=[];dItem.close();renderAll()}
-let editCliId=null;
-function openCli(){editCliId=null;cTitle.textContent='Nova cliente';dCli.querySelector('form').reset();dCli.showModal()}
-// Menu ⋯ da cliente
-function cliMenu(ev,id){ev.stopPropagation();
-  menu.innerHTML=`<button onclick="menu.classList.remove('show');editCli(${id})"><i class="i i-pencil"></i>Editar cliente</button>`;
-  const r=ev.currentTarget.getBoundingClientRect();menu.classList.add('show');const w=menu.offsetWidth,h=menu.offsetHeight;
-  menu.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';menu.style.top=(r.bottom+h+8>innerHeight?r.top-h-6:r.bottom+6)+'px'}
-function editCli(id){const c=cli(id);editCliId=id;cTitle.textContent='Editar cliente';
-  cNome.value=c.nome||'';cTel.value=c.tel||'';cWpp.value=c.wpp||'';cEnd.value=c.end||'';cAniv.value=c.aniv||'';dCli.showModal()}
-function saveCli(e){e.preventDefault();
-  if(editCliId){Object.assign(cli(editCliId),{nome:cNome.value,tel:fmtTel(cTel.value),wpp:fmtTel(cWpp.value),end:cEnd.value,aniv:cAniv.value});editCliId=null;dCli.close();renderAll();msg('Cliente atualizada');return}
-  clients.push({id:Math.max(0,...clients.map(x=>x.id))+1,nome:cNome.value,tel:fmtTel(cTel.value),wpp:fmtTel(cWpp.value),end:cEnd.value,aniv:cAniv.value});dCli.close();renderAll()}
-// Responsivo: no celular as tabelas viram cartões. Cada célula recebe o título da coluna.
-function labelize(root=document){root.querySelectorAll('table').forEach(t=>{const hs=[...(t.rows[0]?.cells||[])].map(c=>c.tagName==='TH'?c.textContent.trim():null);
-  if(!hs.length||hs[0]===null)return;t.classList.add('stack');
-  [...t.rows].slice(1).forEach(r=>{let col=0;[...r.cells].forEach(c=>{c.dataset.label=c.colSpan>1?'':(hs[col]||'');col+=c.colSpan})})})}
-new MutationObserver(()=>{clearTimeout(labelize.t);labelize.t=setTimeout(labelize,0)}).observe(document.body,{childList:true,subtree:true});
-// Mantém a aba ativa visível quando o menu rola no celular
-// Manutenção: cada bloco abre e fecha ao tocar no título (começam fechados)
-document.querySelectorAll('#v-manut .card').forEach(c=>{c.classList.add('closed');const h=c.querySelector(':scope>h2');h.setAttribute('role','button');h.tabIndex=0;h.onclick=()=>c.classList.toggle('closed')});
-document.querySelectorAll('nav.tab button').forEach(b=>b.addEventListener('click',()=>b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})));
+const photo=i=>(i=>i.foto?`<img src="${i.foto}" alt="${esc(i.name)}" loading="lazy">`:`<span class="ini">${esc(i.name[0])}</span>`)({...i,foto:fotosOf(i)[0]});
+// Carrossel da ficha: arrasta para o lado, pontinhos mostram a foto atual
+const gallery=i=>{const F=fotosOf(i);if(F.length<2)return `<div class="ph">${photo(i)}${tag(i)}</div>`;
+  return `<div class="ph gal"><div class="track" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${f}" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':''}>`).join('')}</div>${tag(i)}<div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
+function galDots(t){const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.gdots button').forEach((b,j)=>b.classList.toggle('on',j===k))}
+function galGo(b,k){const t=b.closest('.gal').querySelector('.track');t.scrollTo({left:k*t.clientWidth,behavior:'smooth'})}
+const tag=i=>i.de&&i.status!=='esgotado'?'<span class="tag esp">Seleção especial</span>':i.status==='encomenda'?'<span class="tag esp">Sob encomenda</span>':i.status==='ultimas'?'<span class="tag last">Últimas peças</span>':i.status==='esgotado'?'<span class="tag">Esgotado</span>':'';
+function render(){const r=filtered(),n=F.grp.size+F.mat.size+F.preco.size+F.tam.size+(F.disp?1:0);
+  fCount.textContent=n||'';fApply.textContent=`Ver ${r.length} ${r.length===1?'peça':'peças'}`;
+  const ch=[...[...F.grp].map(v=>['grp',v,v]),...[...F.mat].map(v=>['mat',v,v]),...[...F.preco].map(v=>['preco',v,PRICES.find(p=>p.k===v).t]),...[...F.tam].map(v=>['tam',v,'Tam. '+v])];
+  chips.innerHTML=ch.map(([k,v,t])=>`<button class="chip" onclick="tg('${k}','${esc(v)}')">${esc(t)} <b>✕</b></button>`).join('')+(F.disp?`<button class="chip" onclick="F.disp=false;upd()">Só disponíveis <b>✕</b></button>`:'');
+  count.textContent=n?`${r.length} de ${items.length} peças`:'';
+  grid.innerHTML=r.map(i=>`<button class="card ${i.status==='esgotado'?'sold':''}" onclick="openP('${i.sku}')"><div class="ph">${photo(i)}${tag(i)}${fotosOf(i).length>1?`<span class="nfotos">${fotosOf(i).length} fotos</span>`:''}</div>
+    <h3>${esc(i.name)}</h3><small>${esc(i.cat)}</small><b class="pr">${precoH(i)}</b></button>`).join('')
+    ||(ESP?'<p class="empty">Nenhuma peça na Seleção Especial no momento.</p>':'')||'<p class="empty">Nenhuma peça com esses filtros.<br><button class="btn ghost" style="width:auto;margin:14px auto 0;padding:10px 20px" onclick="clearF()">Limpar filtros</button></p>'}
 
+// ---------- Ficha da peça ----------
+let selTam=null,selQ=1;
+function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+sku);selTam=(i.tam||[]).length===1?i.tam[0]:null;selQ=1;
+  const out=i.status==='esgotado',back=wa(`Olá! A peça ${i.name} (${i.sku}) vai voltar ao estoque?`);
+  sheet.innerHTML=`<div style="position:relative">${gallery(i)}<button class="close" onclick="dlg.close()" aria-label="Fechar">✕</button></div>
+  <h2>${esc(i.name)}</h2><p class="price pr">${precoH(i)}</p>
+  ${(i.tam||[]).length&&!out?`<div class="grp"><h4>Tamanho</h4><div class="opts" id="tamOpts">${i.tam.map(t=>`<button class="opt ${t===selTam?'on':''}" onclick="pickTam(this,'${esc(t)}')">${esc(t)}</button>`).join('')}</div></div>`:''}
+  ${out?`<a class="btn" ${back?`href="${back}" target="_blank" rel="noopener"`:`href="#" onclick="alert('WhatsApp da loja ainda não cadastrado');return false"`}>Avisar quando voltar</a>`
+   :`<div class="row"><div class="qty"><button onclick="q(-1)" aria-label="Menos">−</button><span id="selQ">1</span><button onclick="q(1)" aria-label="Mais">+</button></div>
+     <button class="btn" onclick="addBag('${i.sku}')">Adicionar à sacola</button></div>`}
+  <p class="mat fimficha">${esc(i.cat)} · ${i.sku}</p>${!out&&wa('')?`<a class="duvida" href="${wa(`Olá! Tenho uma dúvida sobre ${i.name} (${i.sku}).`)}" target="_blank" rel="noopener">Dúvida sobre esta peça? Chamar no WhatsApp</a>`:''}`;
+  dlg.showModal()}
+function pickTam(el,t){selTam=t;el.parentElement.classList.remove('tamfalta');document.querySelectorAll('#tamOpts .opt').forEach(b=>b.classList.toggle('on',b===el))}
+function q(d){selQ=Math.max(1,Math.min(9,selQ+d));document.getElementById('selQ').textContent=selQ}
+dlg.addEventListener('close',()=>setHash(location.pathname));
+
+// ---------- Sacola → WhatsApp (a venda é fechada pela atendente) ----------
+let bag=[];try{bag=JSON.parse(store.get('lyam_sacola')||'[]')}catch(e){}
+const saveBag=()=>{store.set('lyam_sacola',JSON.stringify(bag));renderBag()};
+const bagLines=()=>bag.map(b=>({...b,i:items.find(x=>x.sku===b.sku)})).filter(b=>b.i&&b.i.status!=='esgotado');
+function addBag(sku){const i=items.find(x=>x.sku===sku);
+  if((i.tam||[]).length&&!selTam){const g=document.getElementById('tamOpts');if(g){g.classList.remove('tamfalta');void g.offsetWidth;g.classList.add('tamfalta');g.scrollIntoView({behavior:'smooth',block:'center'})}msg('Escolha um tamanho');return}
+  const ex=bag.find(b=>b.sku===sku&&b.tam===selTam);ex?ex.q+=selQ:bag.push({sku,tam:selTam,q:selQ});
+  saveBag();dlg.close();msg('Adicionado à sacola 🦋')}
+function bq(k,d){bag[k].q+=d;if(bag[k].q<1)bag.splice(k,1);saveBag()}
+function renderBag(){bag=bag.filter(b=>items.some(x=>x.sku===b.sku&&x.status!=='esgotado'));
+  const lines=bagLines(),n=lines.reduce((a,b)=>a+b.q,0),tot=lines.reduce((a,b)=>a+b.q*b.i.price,0);
+  bCount.textContent=n||'';bagbar.classList.toggle('show',n>0&&!sideB.classList.contains('show')&&!sideF.classList.contains('show'));
+  bagbar.textContent=`Ver sacola (${n}) · ${brl(tot)}`;
+  bBody.innerHTML=lines.length?lines.map((b,k)=>`<div class="li"><div class="ph">${photo(b.i)}</div><div><h5>${esc(b.i.name)}</h5><small>${b.sku}${b.tam?' · Tam. '+esc(b.tam):''}</small><small>${brl(b.i.price)}</small></div>
+    <div class="qty"><button onclick="bq(${k},-1)" aria-label="Menos">−</button><span>${b.q}</span><button onclick="bq(${k},1)" aria-label="Mais">+</button></div></div>`).join('')
+    +`<div class="grp" style="border:0"><h4>Seu nome (opcional)</h4><input id="cliNome" placeholder="Como podemos te chamar?" value="${esc(store.get('lyam_nome')||'')}" oninput="store.set('lyam_nome',this.value)"></div>`
+    :'<p class="empty">Sua sacola está vazia.<br>Toque numa peça e adicione 🦋</p>';
+  bFoot.innerHTML=lines.length?`<div class="tot"><span>Total estimado</span><span>${brl(tot)}</span></div>
+    <button class="btn" onclick="sendWa()">Enviar pedido pelo WhatsApp</button>
+    <p class="hint">Você não paga aqui. A Lyam confirma disponibilidade, entrega e pagamento com você pelo WhatsApp.</p>`:''}
+function sendWa(){const lines=bagLines(),tot=lines.reduce((a,b)=>a+b.q*b.i.price,0),nome=(store.get('lyam_nome')||'').trim();
+  const t=`Olá, Lyam! 🦋${nome?' Sou '+nome+'.':''} Quero fazer este pedido pelo catálogo:\n\n`+
+    lines.map(b=>`• ${b.q}x ${b.i.name} | ${b.sku}${b.tam?' | Tam. '+b.tam:''} | ${brl(b.i.price*b.q)}`).join('\n')+
+    `\n\nTotal estimado: ${brl(tot)}\nPode confirmar a disponibilidade e o pagamento?`;
+  const u=wa(t);if(!u){alert('WhatsApp da loja ainda não cadastrado');return}
+  window.open(u,'_blank');closeSide();
+  sheet.innerHTML=`<div class="fim"><div class="okc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></div><h2>Pedido enviado!</h2><p>Sua conversa abriu no WhatsApp da Lyam Jóias.<br>Confirme o envio por lá: a loja responde com disponibilidade, pagamento e entrega.</p><button class="btn" onclick="dlg.close()">Continuar vendo peças</button><button class="btn ghost" style="margin-top:8px" onclick="bag=[];saveBag();dlg.close();msg('Sacola esvaziada')">Já enviei, esvaziar sacola</button></div>`;dlg.showModal()}
+
+// ---------- Painéis laterais ----------
+function openSide(w){closeSide(true);(w==='f'?sideF:sideB).classList.add('show');scrim.classList.add('show');w==='f'?renderF():null;renderBag()}
+function closeSide(keep){sideF.classList.remove('show');sideB.classList.remove('show');if(!keep)scrim.classList.remove('show');renderBag()}
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSide()});
+
+upd();renderBag();
+if(SRV&&SRV.peca)openP(SRV.peca);else if(location.hash)openP(decodeURIComponent(location.hash.slice(1)));
 </script>
-<script>
-// Mantém o lilás visível por um instante no toque (iPhone/iPad soltam :active rápido)
-document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a,[onclick],[role=tab],summary');if(!t)return;t.classList.add('clk');setTimeout(()=>t.classList.remove('clk'),220)},true);
-</script>
+<script>document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a,[onclick],summary');if(!t)return;t.classList.add('clk');setTimeout(()=>t.classList.remove('clk'),220)},true);</script>
 </body>
 </html>
