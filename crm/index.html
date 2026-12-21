@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Porta de entrada do CRM (GitHub Pages): dá o ícone da Lyam na Tela de Início e abre o CRM do Google
+     em tela cheia, com fundo bege nas bordas (sem as faixas brancas da página do Google). -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EFE9E1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lyam Jóias">
+<title>Lyam Jóias</title>
+<link rel="apple-touch-icon" href="../icones/icone-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icones/icone-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../icones/icone-32.png">
+<link rel="manifest" href="manifest.json">
+<style>
+html,body{margin:0;height:100%;background:#EFE9E1;font-family:Montserrat,system-ui,sans-serif;color:#3E322A}
+#app{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);width:100%;height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;background:#EFE9E1}
+#aviso{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:#EFE9E1}
+#aviso a{display:inline-block;margin-top:14px;padding:14px 26px;border-radius:999px;background:#73528F;color:#fff;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec" title="Lyam Jóias" allow="clipboard-read; clipboard-write; web-share"></iframe>
+<div id="aviso"><div><p>O CRM está demorando para abrir.</p><a href="https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec" target="_top">Abrir o CRM direto</a></div></div>
+<script>
+// O CRM avisa quando abre. Se o aviso não chegar em 15 s (Google bloqueou ou sem internet), mostra o botão para abrir direto.
+var ok=false;window.addEventListener('message',function(e){if(e.data==='lyam-ok')ok=true});
+setTimeout(function(){if(!ok)document.getElementById('aviso').style.display='grid'},15000);
+</script>
+</body>
+</html>
