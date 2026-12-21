@@ -22,12 +22,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* Barra de vidro fixa: filtros · abas · sacola */
 .bar{position:sticky;top:10px;z-index:8;display:flex;align-items:center;gap:6px;margin:14px auto;padding:6px;border-radius:999px;width:min(560px,calc(100% - 20px));
   background:#FAF7F2b8;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid #ffffffb3;box-shadow:0 10px 30px #8A6A4F26}
-.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}
 .ib:hover{background:var(--off)}
 .ib svg{width:22px;height:22px;stroke:var(--marrom);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--roxo);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center;padding:0 4px}
+.badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--roxo);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center;padding:0 4px}
 .badge:empty{display:none}
-.seg{flex:1;display:flex;gap:2px;justify-content:center}
+.seg{flex:1;min-width:0;display:flex;gap:2px;justify-content:center}
 .seg button{padding:10px 18px;border-radius:999px;color:var(--marrom);font-weight:500}
 .seg button.on{background:var(--off);color:var(--roxo);font-weight:600;box-shadow:0 2px 8px #8A6A4F26}
 /* Chips de filtros ativos */
@@ -99,6 +99,8 @@ dialog::backdrop{background:#3E322A55;backdrop-filter:blur(4px)}
 .close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;font-size:16px;color:var(--tinta);background:#FAF7F2cc;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 /* Barra flutuante da sacola */
 .bagbar{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,160%);width:min(420px,calc(100% - 32px));z-index:9;transition:transform .3s;box-shadow:0 10px 30px #73528F55}
+.contacts{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.bagbar:not(.show){visibility:hidden;opacity:0;pointer-events:none;transition:transform .3s,opacity .2s,visibility 0s .3s}
 .bagbar.show{transform:translate(-50%,0)}
 /* Contatos */
 .contacts{max-width:520px;margin:0 auto;padding:0 12px 40px;display:grid;gap:12px}
@@ -125,7 +127,7 @@ button:active,a:active,[onclick]:active,summary:active,select:active,.clk{backgr
 .espintro p{margin:6px 0 0;color:var(--marrom);font-size:14px}
 .seg button{white-space:nowrap}
 @media (max-width:480px){.seg{gap:0}.seg button{padding:10px 8px;font-size:13.5px}}
-@media (max-width:380px){.seg button{padding:10px 6px;font-size:12.5px}}
+@media (max-width:380px){.bar{gap:2px;padding:4px}.seg button{padding:8px 6px;font-size:13px;white-space:normal;line-height:1.15;min-height:44px}}
 .tag.esp{background:#F4E9CF;color:var(--ouro-tx)}
 /* Leis de UX */
 .tamfalta{outline:2px solid var(--alerta2);outline-offset:6px;border-radius:14px;animation:tremer .3s}@keyframes tremer{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -154,6 +156,13 @@ button:active,a:active,[onclick]:active,summary:active,select:active,.clk{backgr
   .sheet>div:first-child .ph{height:min(80vh,560px)}
   .sheet:not(:has(>div:first-child .ph)){display:block;max-width:640px;margin:auto}
 }
+
+/* O estilo padrão do navegador (dialog:modal) limita largura/altura e vence a regra "dialog": neutraliza */
+dialog:modal{max-width:100vw;max-height:100dvh;overflow:visible}
+@media (min-width:641px){dialog:modal{max-width:94vw;max-height:94dvh}}
+
+/* Sacola em tela estreita: quantidade desce para baixo do nome, o nome usa a largura toda */
+@media (max-width:400px){.li{grid-template-columns:56px 1fr!important;row-gap:6px}.li>.qty{grid-column:2;justify-self:start}}
 </style>
 </head>
 <body>
@@ -317,7 +326,7 @@ const bagLines=()=>bag.map(b=>({...b,i:items.find(x=>x.sku===b.sku)})).filter(b=
 function addBag(sku){const i=items.find(x=>x.sku===sku);
   if((i.tam||[]).length&&!selTam){const g=document.getElementById('tamOpts');if(g){g.classList.remove('tamfalta');void g.offsetWidth;g.classList.add('tamfalta');g.scrollIntoView({behavior:'smooth',block:'center'})}msg('Escolha um tamanho');return}
   const ex=bag.find(b=>b.sku===sku&&b.tam===selTam);ex?ex.q+=selQ:bag.push({sku,tam:selTam,q:selQ});
-  saveBag();dlg.close();msg('Adicionado à sacola 🦋')}
+  saveBag();dlg.close();msg('Adicionado à sacola')}
 function bq(k,d){bag[k].q+=d;if(bag[k].q<1)bag.splice(k,1);saveBag()}
 function renderBag(){bag=bag.filter(b=>items.some(x=>x.sku===b.sku&&x.status!=='esgotado'));
   const lines=bagLines(),n=lines.reduce((a,b)=>a+b.q,0),tot=lines.reduce((a,b)=>a+b.q*b.i.price,0);
@@ -326,7 +335,7 @@ function renderBag(){bag=bag.filter(b=>items.some(x=>x.sku===b.sku&&x.status!=='
   bBody.innerHTML=lines.length?lines.map((b,k)=>`<div class="li"><div class="ph">${photo(b.i)}</div><div><h5>${esc(b.i.name)}</h5><small>${b.sku}${b.tam?' · Tam. '+esc(b.tam):''}</small><small>${brl(b.i.price)}</small></div>
     <div class="qty"><button onclick="bq(${k},-1)" aria-label="Menos">−</button><span>${b.q}</span><button onclick="bq(${k},1)" aria-label="Mais">+</button></div></div>`).join('')
     +`<div class="grp" style="border:0"><h4>Seu nome (opcional)</h4><input id="cliNome" placeholder="Como podemos te chamar?" value="${esc(store.get('lyam_nome')||'')}" oninput="store.set('lyam_nome',this.value)"></div>`
-    :'<p class="empty">Sua sacola está vazia.<br>Toque numa peça e adicione 🦋</p>';
+    :'<p class="empty">Sua sacola está vazia.<br>Toque numa peça e adicione.</p>';
   bFoot.innerHTML=lines.length?`<div class="tot"><span>Total estimado</span><span>${brl(tot)}</span></div>
     <button class="btn" onclick="sendWa()">Enviar pedido pelo WhatsApp</button>
     <p class="hint">Você não paga aqui. A Lyam confirma disponibilidade, entrega e pagamento com você pelo WhatsApp.</p>`:''}
@@ -339,7 +348,7 @@ function sendWa(){const lines=bagLines(),tot=lines.reduce((a,b)=>a+b.q*b.i.price
   sheet.innerHTML=`<div class="fim"><div class="okc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></div><h2>Pedido enviado!</h2><p>Sua conversa abriu no WhatsApp da Lyam Jóias.<br>Confirme o envio por lá: a loja responde com disponibilidade, pagamento e entrega.</p><button class="btn" onclick="dlg.close()">Continuar vendo peças</button><button class="btn ghost" style="margin-top:8px" onclick="bag=[];saveBag();dlg.close();msg('Sacola esvaziada')">Já enviei, esvaziar sacola</button></div>`;dlg.showModal()}
 
 // ---------- Painéis laterais ----------
-function openSide(w){closeSide(true);(w==='f'?sideF:sideB).classList.add('show');scrim.classList.add('show');w==='f'?renderF():null;renderBag()}
+function openSide(w){toast.classList.remove('show');closeSide(true);(w==='f'?sideF:sideB).classList.add('show');scrim.classList.add('show');w==='f'?renderF():null;renderBag()}
 function closeSide(keep){sideF.classList.remove('show');sideB.classList.remove('show');if(!keep)scrim.classList.remove('show');renderBag()}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSide()});
 
