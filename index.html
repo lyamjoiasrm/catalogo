@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EFE9E1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lyam Jóias · Catálogo">
+<meta property="og:description" content="Escolha suas peças e faça o pedido pelo WhatsApp.">
+<meta property="og:image" content="https://lyamjoiasrm.github.io/catalogo/icones/icone-512.png">
+<meta property="og:url" content="https://lyamjoiasrm.github.io/catalogo/">
+<meta property="og:locale" content="pt_BR">
+
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="apple-touch-icon" href="icones/icone-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
@@ -13,6 +23,7 @@
 
 <title>Lyam Jóias · Catálogo</title>
 <link rel="icon" id="fav">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 html{background:#EFE9E1}
@@ -194,6 +205,22 @@ dialog::backdrop{background:color-mix(in srgb,var(--lilas) 18%,rgba(62,50,42,.32
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bar,.sheet, .side{background:#FAF7F2!important}.btn:not(.ghost), .bagbar{background:var(--roxo)!important}}
 .scrim{background:color-mix(in srgb,var(--lilas) 18%,rgba(62,50,42,.32))!important;-webkit-backdrop-filter:blur(10px) saturate(140%)!important;backdrop-filter:blur(10px) saturate(140%)!important}
 .btn:not(.ghost):active, .btn:not(.ghost).clk, .bagbar:active, .bagbar.clk, .seg button:active{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),var(--lilas)!important;color:var(--lilas-tx)!important}
+/* Primeira visita: moldura das peças enquanto carrega */
+.esq{pointer-events:none}.esq .ph,.esq h3,.esq small{background:linear-gradient(100deg,var(--bege2) 40%,var(--off) 50%,var(--bege2) 60%);background-size:200% 100%;animation:esq 1.4s linear infinite}
+.esq h3{height:16px;width:80%;border-radius:8px}.esq small{display:block;height:12px;width:50%;border-radius:6px;margin-top:8px}
+@keyframes esq{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.esq *{animation:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* ---------- Passe do analista de design (2026-12-23) ---------- */
+.card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.btn:not(.ghost),.bagbar{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 60%),color-mix(in srgb,var(--roxo) 94%,transparent)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(115,82,143,.28)!important}
+.opt:not(.on),.qty,.btn.ghost,.x{background:var(--bege2);box-shadow:inset 0 0 0 1px rgba(118,88,63,.18)}
+.qty{padding:3px}.qty button{width:44px;height:44px;font-size:18px}
+.side input{border-radius:14px;background:var(--off)}
+.sheet .ph{border-radius:17px}.sheet .tag{left:12px;top:12px;padding:6px 12px}
+@media (min-width:641px){.sheet{border-radius:36px;padding:16px}.sheet .ph{border-radius:20px}}
+.toast{top:auto!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;background:rgba(250,247,242,.88)!important;color:var(--tinta)!important;border:1px solid var(--vidro-borda);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 34px var(--vidro-sombra)}
+.sheet .row{margin-left:4px}
 </style>
 </head>
 <body>
@@ -239,15 +266,14 @@ dialog::backdrop{background:color-mix(in srgb,var(--lilas) 18%,rgba(62,50,42,.32
 <dialog id="dlg" onclick="if(event.target===this)this.close()"><div class="sheet" id="sheet"></div></dialog>
 <div class="toast" id="toast"></div>
 
-<script>(function(){// Catálogo fora do Google: lê as peças publicadas no Apps Script (só campos públicos, sem custo).
-var API='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec';try{var x=new XMLHttpRequest();x.open("GET",API+"?api=vitrine",false);x.withCredentials=false;x.send();if(x.status===200){var v=JSON.parse(x.responseText);var q=new URLSearchParams(location.search);v.peca=q.get("peca")||"";window.__LYAM__=v}}catch(e){window.__LYAM__={pub:[],whats:"",peca:"",erro:true}}})();</script>
+<script>window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
 <script>
 // Armazenamento seguro: em visualizadores com sandbox (ex.: app Claude no celular) o localStorage é bloqueado.
 // Nesse caso usa memória e o protótipo continua funcionando (só não guarda entre aberturas).
 const store=(()=>{const mem={};let ls=null;try{ls=window.localStorage;ls.setItem('_t','1');ls.removeItem('_t')}catch(e){ls=null}
   return{get:k=>{try{return ls?ls.getItem(k):(mem[k]??null)}catch(e){return mem[k]??null}},
          set:(k,v)=>{try{ls?ls.setItem(k,v):mem[k]=v}catch(e){mem[k]=v}}}})();
-const setHash=h=>{try{setHash(h)}catch(e){}};
+const setHash=h=>{try{history.replaceState(null,'',h)}catch(e){}};
 /* Logo Lyam Jóias: contorno vetorial exato da logo oficial (SVG em código, sem imagem nem fonte). */
 function lyamLogoSVG({tile=false,color='#fff',bg='#73528F',crop=false}={}){
   return `<svg viewBox="${crop?'150 380 950 530':'0 0 1254 1254'}" xmlns="http://www.w3.org/2000/svg">
@@ -260,24 +286,19 @@ fav.href='data:image/svg+xml,'+encodeURIComponent(lyamLogoSVG({tile:true}));
 // Número vem da aba Manutenção do CRM (protótipo: navegador; final: aba Config da planilha)
 // Versão final: o Apps Script injeta window.__LYAM__ = {pub, whats, peca} (só campos públicos).
 const SRV=window.__LYAM__||null;
-const WHATS=SRV?SRV.whats:(JSON.parse(store.get('lyam_cfg')||'null')||{}).whats||'5512982588942';
+let WHATS=SRV?SRV.whats:(JSON.parse(store.get('lyam_cfg')||'null')||{}).whats||'5512982588942';
 // Dados fictícios. Versão final: o Apps Script do catálogo devolve só campos públicos da aba Produtos.
 // Fotos de demonstração (somente protótipo): 3 imagens ilustrativas para testar o carrossel
-const demoFotos=l=>[['#F4EEE6','#E3D6C6'],['#EFE6F4','#D9C8EE'],['#F6EBDD','#E9D3B0']].map((c,k)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><text x="200" y="270" font-family="Georgia,serif" font-size="120" fill="#C9A24B" text-anchor="middle">${l}</text><text x="200" y="330" font-family="Arial" font-size="18" letter-spacing="3" fill="#8A6A4F" text-anchor="middle">FOTO ILUSTRATIVA ${k+1}</text></svg>`));
-let items=[
- {sku:'BR-001',name:'Brinco Ponto de Luz',cat:'Rommanel · Banhada a ouro 18k',grp:'Brincos',price:129.9,status:'ok',tam:[]},
- {sku:'CO-014',name:'Colar Coração',cat:'Prata 925',grp:'Colares',price:189,status:'ultimas',tam:['40 cm','45 cm'],fotos:demoFotos('C')},
- {sku:'BR-022',name:'Argola Média Cravejada',cat:'Rommanel · Ródio',grp:'Brincos',price:99.9,status:'ok',tam:[]},
- {sku:'PU-007',name:'Pulseira Borboleta',cat:'Rommanel · Banhada a ouro 18k',grp:'Pulseiras',price:239,promo:199,status:'ultimas',tam:['17 cm','19 cm']},
- {sku:'AN-031',name:'Par de Alianças Lisas',cat:'Prata 925',grp:'Anéis e alianças',price:298,status:'ok',tam:['12','14','16','18','20','22']},
- {sku:'CO-040',name:'Colar Mãe',cat:'Rommanel · Banhada a ouro 18k',grp:'Colares',price:159.9,status:'ok',tam:['45 cm']},
- {sku:'AN-044',name:'Anel Laço',cat:'Prata 925',grp:'Anéis e alianças',price:149,status:'esgotado',tam:['14','16','18']},
-];
+const demoFotos=[];
+let items=[];
 // Se o CRM (protótipo) publicou peças neste navegador, usa elas
 if(SRV)items=SRV.pub.map(i=>({tam:[],...i}));
+else if(window.__LYAM_API__)items=[];
 else try{const pub=JSON.parse(store.get('lyam_catalogo'));if(Array.isArray(pub)&&pub.length)items=pub.map(i=>({tam:[],...i}))}catch(e){}
+// ESTADO: 'ok' | 'carregando' (primeira visita) | 'erro' (sem conexão e sem cópia guardada)
+let ESTADO=window.__LYAM_API__&&!SRV?'carregando':'ok';
 // Seleção Especial: o preço especial vira o preço usado em filtros, sacola e WhatsApp; o original aparece riscado
-items.forEach(i=>{if(i.promo&&i.promo<i.price){i.de=i.price;i.price=i.promo}});
+const comPromo=()=>items.forEach(i=>{if(i.promo&&i.promo<i.price){i.de=i.price;i.price=i.promo}});comPromo();
 let ESP=false;
 const precoH=i=>i.de?`<s>${brl(i.de)}</s> ${brl(i.price)}`:brl(i.price);
 
@@ -290,8 +311,9 @@ function msg(t){const alvo=dlg.open?dlg:document.body;if(toast.parentElement!==a
 // ---------- Abas ----------
 function tab(v){document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));ESP=v==='especial';const w=ESP?'pecas':v;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+w));btnF.style.visibility=w==='pecas'?'visible':'hidden';espIntro.style.display=ESP?'':'none';if(w==='pecas')render()}
-cWaN.textContent=WHATS?WHATS.replace(/^55(\d{2})(\d+)(\d{4})$/,'($1) $2-$3'):'Ainda não cadastrado';
-cWa.href=wa('Olá, Lyam! Vim pelo catálogo 🦋')||'#';
+function drawContato(){cWaN.textContent=WHATS?WHATS.replace(/^55(\d{2})(\d+)(\d{4})$/,'($1) $2-$3'):'Ainda não cadastrado';
+  cWa.href=wa('Olá, Lyam! Vim pelo catálogo 🦋')||'#';}
+drawContato();
 
 // ---------- Filtros ----------
 const PRICES=[{k:'ate100',t:'Até R$ 100',f:p=>p<=100},{k:'100a200',t:'R$ 100 a 200',f:p=>p>100&&p<=200},{k:'200a300',t:'R$ 200 a 300',f:p=>p>200&&p<=300},{k:'300',t:'Acima de R$ 300',f:p=>p>300}];
@@ -317,38 +339,46 @@ function filtered(){let r=items.filter(i=>(!ESP||i.de)&&(!F.grp.size||F.grp.has(
 function upd(){renderF();render()}
 
 // ---------- Grade ----------
+// Mesma foto em tamanho menor, para miniaturas e cards (a ficha da peça usa a original).
+// Google Drive: troca o =w1200 do fim; Rommanel: ids/123 vira ids/123-600-auto. Outros endereços ficam como estão.
+const fotoT=(u,w)=>String(u).replace(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[^=?]+)(=w\d+)?$/,`$1=w${w}`).replace(/^(https:\/\/[\w-]+\.vtexassets\.com\/arquivos\/ids\/\d+)(?=\/)/,`$1-${w}-auto`);
+// Se o tamanho menor falhar, volta para a foto original (uma vez só)
+const fotoErro=(el,u)=>{el.onerror=null;el.src=u};
 const fotosOf=i=>i.fotos&&i.fotos.length?i.fotos:(i.foto?[i.foto]:[]);
-const photo=i=>(i=>i.foto?`<img src="${i.foto}" alt="${esc(i.name)}" loading="lazy">`:`<span class="ini">${esc(i.name[0])}</span>`)({...i,foto:fotosOf(i)[0]});
+const photo=(i,w)=>(i=>i.foto?`<img loading="lazy" decoding="async" src="${esc(w?fotoT(i.foto,w):i.foto)}" data-o="${esc(i.foto)}" alt="${esc(i.name)}" onerror="fotoErro(this,this.dataset.o)">`:`<span class="ini">${esc((i.name||'?')[0])}</span>`)({...i,foto:fotosOf(i)[0]});
 // Carrossel da ficha: arrasta para o lado, pontinhos mostram a foto atual
 const gallery=i=>{const F=fotosOf(i);if(F.length<2)return `<div class="ph">${photo(i)}${tag(i)}</div>`;
-  return `<div class="ph gal"><div class="track" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${f}" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':''}>`).join('')}</div>${tag(i)}<div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
+  return `<div class="ph gal"><div class="track" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${esc(f)}" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':''}>`).join('')}</div>${tag(i)}<div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
 function galDots(t){const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.gdots button').forEach((b,j)=>b.classList.toggle('on',j===k))}
 function galGo(b,k){const t=b.closest('.gal').querySelector('.track');t.scrollTo({left:k*t.clientWidth,behavior:'smooth'})}
 const tag=i=>i.de&&i.status!=='esgotado'?'<span class="tag esp">Seleção especial</span>':i.status==='encomenda'?'<span class="tag esp">Sob encomenda</span>':i.status==='ultimas'?'<span class="tag last">Últimas peças</span>':i.status==='esgotado'?'<span class="tag">Esgotado</span>':'';
-function render(){const r=filtered(),n=F.grp.size+F.mat.size+F.preco.size+F.tam.size+(F.disp?1:0);
+function render(){if(ESTADO!=='ok'){chips.innerHTML='';count.textContent='';grid.setAttribute('aria-busy',ESTADO==='carregando');grid.innerHTML=ESTADO==='carregando'?'<div class="card esq" aria-hidden="true"><div class="ph"></div><h3></h3><small></small></div>'.repeat(6)+'<p class="sr" role="status">Carregando as peças</p>'
+    :'<p class="empty" role="alert">Não consegui carregar as peças.<br>Confira sua internet.<br><button class="btn" style="width:auto;margin:18px auto 0;padding:12px 26px" onclick="buscarPecas()">Tentar de novo</button></p>';return}
+  grid.removeAttribute('aria-busy');const r=filtered(),n=F.grp.size+F.mat.size+F.preco.size+F.tam.size+(F.disp?1:0);
   fCount.textContent=n||'';fApply.textContent=`Ver ${r.length} ${r.length===1?'peça':'peças'}`;
   const ch=[...[...F.grp].map(v=>['grp',v,v]),...[...F.mat].map(v=>['mat',v,v]),...[...F.preco].map(v=>['preco',v,PRICES.find(p=>p.k===v).t]),...[...F.tam].map(v=>['tam',v,'Tam. '+v])];
   chips.innerHTML=ch.map(([k,v,t])=>`<button class="chip" onclick="tg('${k}','${esc(v)}')">${esc(t)} <b>✕</b></button>`).join('')+(F.disp?`<button class="chip" onclick="F.disp=false;upd()">Só disponíveis <b>✕</b></button>`:'');
   count.textContent=n?`${r.length} de ${items.length} peças`:'';
-  grid.innerHTML=r.map(i=>`<button class="card ${i.status==='esgotado'?'sold':''}" onclick="openP('${i.sku}')"><div class="ph">${photo(i)}${tag(i)}${fotosOf(i).length>1?`<span class="nfotos">${fotosOf(i).length} fotos</span>`:''}</div>
+  grid.innerHTML=r.map(i=>`<button class="card ${i.status==='esgotado'?'sold':''}" onclick="openP('${esc(i.sku)}')"><div class="ph">${photo(i,600)}${tag(i)}${fotosOf(i).length>1?`<span class="nfotos">${fotosOf(i).length} fotos</span>`:''}</div>
     <h3>${esc(i.name)}</h3><small>${esc(i.cat)}</small><b class="pr">${precoH(i)}</b></button>`).join('')
-    ||(ESP?'<p class="empty">Nenhuma peça na Seleção Especial no momento.</p>':'')||'<p class="empty">Nenhuma peça com esses filtros.<br><button class="btn ghost" style="width:auto;margin:14px auto 0;padding:10px 20px" onclick="clearF()">Limpar filtros</button></p>'}
+    ||(ESP?'<p class="empty">Nenhuma peça na Seleção Especial no momento.</p>':'')||(items.length?'':'<p class="empty">Novas peças em breve.</p>')||'<p class="empty">Nenhuma peça com esses filtros.<br><button class="btn ghost" style="width:auto;margin:14px auto 0;padding:10px 20px" onclick="clearF()">Limpar filtros</button></p>'}
 
 // ---------- Ficha da peça ----------
 let selTam=null,selQ=1;
-function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+sku);selTam=(i.tam||[]).length===1?i.tam[0]:null;selQ=1;
+function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+encodeURIComponent(sku));selTam=(i.tam||[]).length===1?i.tam[0]:null;selQ=1;
   const out=i.status==='esgotado',back=wa(`Olá! A peça ${i.name} (${i.sku}) vai voltar ao estoque?`);
   sheet.innerHTML=`<div style="position:relative">${gallery(i)}<button class="close" onclick="dlg.close()" aria-label="Fechar">✕</button></div>
   <h2>${esc(i.name)}</h2><p class="price pr">${precoH(i)}</p>
   ${(i.tam||[]).length&&!out?`<div class="grp"><h4>Tamanho</h4><div class="opts" id="tamOpts">${i.tam.map(t=>`<button class="opt ${t===selTam?'on':''}" onclick="pickTam(this,'${esc(t)}')">${esc(t)}</button>`).join('')}</div></div>`:''}
-  ${out?`<a class="btn" ${back?`href="${back}" target="_blank" rel="noopener"`:`href="#" onclick="alert('WhatsApp da loja ainda não cadastrado');return false"`}>Avisar quando voltar</a>`
+  ${out?`<a class="btn" ${back?`href="${back}" target="_blank" rel="noopener"`:`href="#" onclick="msg('WhatsApp da loja ainda não cadastrado');return false"`}>Avisar quando voltar</a>`
    :`<div class="row"><div class="qty"><button onclick="q(-1)" aria-label="Menos">−</button><span id="selQ">1</span><button onclick="q(1)" aria-label="Mais">+</button></div>
-     <button class="btn" onclick="addBag('${i.sku}')">Adicionar à sacola</button></div>`}
-  <p class="mat fimficha">${esc(i.cat)} · ${i.sku}</p>${!out&&wa('')?`<a class="duvida" href="${wa(`Olá! Tenho uma dúvida sobre ${i.name} (${i.sku}).`)}" target="_blank" rel="noopener">Dúvida sobre esta peça? Chamar no WhatsApp</a>`:''}`;
+     <button class="btn" onclick="addBag('${esc(i.sku)}')">Adicionar à sacola</button></div>`}
+  <p class="mat fimficha">${esc(i.cat)} · ${esc(i.sku)}</p>${!out&&wa('')?`<a class="duvida" href="${wa(`Olá! Tenho uma dúvida sobre ${i.name} (${i.sku}).`)}" target="_blank" rel="noopener">Dúvida sobre esta peça? Chamar no WhatsApp</a>`:''}`;
   dlg.showModal()}
 function pickTam(el,t){selTam=t;el.parentElement.classList.remove('tamfalta');document.querySelectorAll('#tamOpts .opt').forEach(b=>b.classList.toggle('on',b===el))}
 function q(d){selQ=Math.max(1,Math.min(9,selQ+d));document.getElementById('selQ').textContent=selQ}
 dlg.addEventListener('close',()=>setHash(location.pathname));
+addEventListener('hashchange',()=>{const k=decodeURIComponent(location.hash.slice(1));if(k&&!dlg.open)openP(k)});
 
 // ---------- Sacola → WhatsApp (a venda é fechada pela atendente) ----------
 let bag=[];try{bag=JSON.parse(store.get('lyam_sacola')||'[]')}catch(e){}
@@ -356,14 +386,14 @@ const saveBag=()=>{store.set('lyam_sacola',JSON.stringify(bag));renderBag()};
 const bagLines=()=>bag.map(b=>({...b,i:items.find(x=>x.sku===b.sku)})).filter(b=>b.i&&b.i.status!=='esgotado');
 function addBag(sku){const i=items.find(x=>x.sku===sku);
   if((i.tam||[]).length&&!selTam){const g=document.getElementById('tamOpts');if(g){g.classList.remove('tamfalta');void g.offsetWidth;g.classList.add('tamfalta');g.scrollIntoView({behavior:'smooth',block:'center'})}msg('Escolha um tamanho');return}
-  const ex=bag.find(b=>b.sku===sku&&b.tam===selTam);ex?ex.q+=selQ:bag.push({sku,tam:selTam,q:selQ});
+  const ex=bag.find(b=>b.sku===sku&&b.tam===selTam);ex?ex.q=Math.min(9,ex.q+selQ):bag.push({sku,tam:selTam,q:selQ});
   saveBag();dlg.close();msg('Adicionado à sacola')}
-function bq(k,d){bag[k].q+=d;if(bag[k].q<1)bag.splice(k,1);saveBag()}
-function renderBag(){bag=bag.filter(b=>items.some(x=>x.sku===b.sku&&x.status!=='esgotado'));
+function bq(k,d){bag[k].q=Math.min(9,bag[k].q+d);if(bag[k].q<1)bag.splice(k,1);saveBag()}
+function renderBag(){if(ESTADO==='ok')bag=bag.filter(b=>items.some(x=>x.sku===b.sku&&x.status!=='esgotado'));
   const lines=bagLines(),n=lines.reduce((a,b)=>a+b.q,0),tot=lines.reduce((a,b)=>a+b.q*b.i.price,0);
   bCount.textContent=n||'';bagbar.classList.toggle('show',n>0&&!sideB.classList.contains('show')&&!sideF.classList.contains('show'));
   bagbar.textContent=`Ver sacola (${n}) · ${brl(tot)}`;
-  bBody.innerHTML=lines.length?lines.map((b,k)=>`<div class="li"><div class="ph">${photo(b.i)}</div><div><h5>${esc(b.i.name)}</h5><small>${b.sku}${b.tam?' · Tam. '+esc(b.tam):''}</small><small>${brl(b.i.price)}</small></div>
+  bBody.innerHTML=lines.length?lines.map((b,k)=>`<div class="li"><div class="ph">${photo(b.i,200)}</div><div><h5>${esc(b.i.name)}</h5><small>${esc(b.sku)}${b.tam?' · Tam. '+esc(b.tam):''}</small><small>${brl(b.i.price)}</small></div>
     <div class="qty"><button onclick="bq(${k},-1)" aria-label="Menos">−</button><span>${b.q}</span><button onclick="bq(${k},1)" aria-label="Mais">+</button></div></div>`).join('')
     +`<div class="grp" style="border:0"><h4>Seu nome (opcional)</h4><input id="cliNome" placeholder="Como podemos te chamar?" value="${esc(store.get('lyam_nome')||'')}" oninput="store.set('lyam_nome',this.value)"></div>`
     :'<p class="empty">Sua sacola está vazia.<br>Toque numa peça e adicione.</p>';
@@ -374,8 +404,8 @@ function sendWa(){const lines=bagLines(),tot=lines.reduce((a,b)=>a+b.q*b.i.price
   const t=`Olá, Lyam! 🦋${nome?' Sou '+nome+'.':''} Quero fazer este pedido pelo catálogo:\n\n`+
     lines.map(b=>`• ${b.q}x ${b.i.name} | ${b.sku}${b.tam?' | Tam. '+b.tam:''} | ${brl(b.i.price*b.q)}`).join('\n')+
     `\n\nTotal estimado: ${brl(tot)}\nPode confirmar a disponibilidade e o pagamento?`;
-  const u=wa(t);if(!u){alert('WhatsApp da loja ainda não cadastrado');return}
-  window.open(u,'_blank');closeSide();
+  const u=wa(t);if(!u){msg('WhatsApp da loja ainda não cadastrado');return}
+  const j=window.open(u,'_blank');if(j)try{j.opener=null}catch(e){}closeSide();
   sheet.innerHTML=`<div class="fim"><div class="okc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></div><h2>Pedido enviado!</h2><p>Sua conversa abriu no WhatsApp da Lyam Jóias.<br>Confirme o envio por lá: a loja responde com disponibilidade, pagamento e entrega.</p><button class="btn" onclick="dlg.close()">Continuar vendo peças</button><button class="btn ghost" style="margin-top:8px" onclick="bag=[];saveBag();dlg.close();msg('Sacola esvaziada')">Já enviei, esvaziar sacola</button></div>`;dlg.showModal()}
 
 // ---------- Painéis laterais ----------
@@ -383,8 +413,20 @@ function openSide(w){toast.classList.remove('show');closeSide(true);(w==='f'?sid
 function closeSide(keep){sideF.classList.remove('show');sideB.classList.remove('show');if(!keep)scrim.classList.remove('show');renderBag()}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSide()});
 
-upd();renderBag();
-if(SRV&&SRV.peca)openP(SRV.peca);else if(location.hash)openP(decodeURIComponent(location.hash.slice(1)));
+// ---------- Catálogo do GitHub: abre na hora e atualiza em seguida ----------
+// Mostra a cópia da última visita (se houver) enquanto busca as peças atuais no Google.
+const pedida=SRV&&SRV.peca||new URLSearchParams(location.search).get('peca')||decodeURIComponent(location.hash.slice(1));let abriu=false;
+function abrirPedida(){if(!pedida||abriu)return;if(items.some(i=>i.sku===pedida)){abriu=true;openP(pedida)}else if(!buscando){abriu=true;if(ESTADO==='ok')msg('Essa peça não está mais no catálogo')}}
+let buscando=false,ultima='';
+function aplicarVitrine(txt){const v=JSON.parse(txt);if(!v||!Array.isArray(v.pub))throw new Error('Resposta inválida');if(txt===ultima&&ESTADO==='ok')return;ultima=txt;
+  items=v.pub.map(i=>({tam:[],...i}));comPromo();WHATS=v.whats||'';ESTADO='ok';drawContato();upd();renderBag()}
+async function buscarPecas(){if(buscando)return;buscando=true;if(ESTADO==='erro'){ESTADO='carregando';render()}
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const r=await fetch(window.__LYAM_API__+'?api=vitrine',{credentials:'omit',signal:c.signal});if(!r.ok)throw new Error(r.status);const txt=await r.text();aplicarVitrine(txt);store.set('lyam_vitrine',txt)}
+  catch(e){if(ESTADO!=='ok'){ESTADO='erro';render()}}finally{clearTimeout(t);buscando=false;abrirPedida()}}
+if(window.__LYAM_API__&&!SRV){const g=store.get('lyam_vitrine');if(g)try{aplicarVitrine(g)}catch(e){}buscarPecas();
+  let vista=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-vista>3e5){vista=Date.now();buscarPecas()}})}
+upd();renderBag();abrirPedida();
 </script>
 <script>document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a,[onclick],summary');if(!t)return;t.classList.add('clk');setTimeout(()=>t.classList.remove('clk'),220)},true);</script>
 </body>
