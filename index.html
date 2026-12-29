@@ -318,7 +318,7 @@ html.escuro :is(.grp,.li,.side footer){border-color:rgba(222,200,245,.12)}
 <dialog id="dlg" onclick="if(event.target===this)this.close()"><div class="sheet" id="sheet"></div></dialog>
 <div class="toast" id="toast"></div>
 
-<script>window.__LYAM_V__='a3ab8a05e1';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
+<script>window.__LYAM_V__='70bfb1bd82';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
 <script>
 // Armazenamento seguro: em visualizadores com sandbox (ex.: app Claude no celular) o localStorage é bloqueado.
 // Nesse caso usa memória e o protótipo continua funcionando (só não guarda entre aberturas).
@@ -384,10 +384,15 @@ function renderF(){const tams=uniq(items.flatMap(i=>i.tam||[])).sort((a,b)=>pars
   <div class="grp"><h4>Disponibilidade</h4><div class="opts"><button class="opt ${F.disp?'on':''}" onclick="F.disp=!F.disp;upd()">Só disponíveis</button></div></div>`}
 function tg(k,v){F[k].has(v)?F[k].delete(v):F[k].add(v);upd()}
 function clearF(){const s=F.sort;F=blankF();F.sort=s;upd()}
+// Destaques: mescla os materiais (e, dentro de cada um, as categorias) por igual na lista inteira.
+// A ordem é sempre a mesma para o mesmo estoque: a lista não pula quando a página atualiza.
+function espalhar(l,chave){const g={};l.forEach(i=>(g[chave(i)]=g[chave(i)]||[]).push(i));
+  return Object.values(g).flatMap(v=>v.map((i,k)=>[(k+.5)/v.length,i])).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+const mesclar=l=>espalhar(uniq(l.map(matOf)).flatMap(m=>espalhar(l.filter(i=>matOf(i)===m),i=>i.grp)),matOf);
 function filtered(){let r=items.filter(i=>(!ESP||i.de)&&(!F.grp.size||F.grp.has(i.grp))&&(!F.mat.size||F.mat.has(matOf(i)))
   &&(!F.preco.size||PRICES.some(p=>F.preco.has(p.k)&&p.f(i.price)))&&(!F.tam.size||(i.tam||[]).some(t=>F.tam.has(t)&&!semTam(i,t)))&&(!F.disp||i.status!=='esgotado'));
   const s={menor:(a,b)=>a.price-b.price,maior:(a,b)=>b.price-a.price,az:(a,b)=>a.name.localeCompare(b.name)}[F.sort];
-  if(s)r.sort(s);return r.sort((a,b)=>(a.status==='esgotado')-(b.status==='esgotado'))}
+  if(s)r.sort(s);else r=mesclar(r);return r.sort((a,b)=>(a.status==='esgotado')-(b.status==='esgotado'))}
 function upd(){renderF();render()}
 
 // ---------- Grade ----------
