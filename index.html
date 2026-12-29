@@ -221,6 +221,17 @@ dialog::backdrop{background:color-mix(in srgb,var(--lilas) 18%,rgba(62,50,42,.32
 @media (min-width:641px){.sheet{border-radius:36px;padding:16px}.sheet .ph{border-radius:20px}}
 .toast{top:auto!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;background:rgba(250,247,242,.88)!important;color:var(--tinta)!important;border:1px solid var(--vidro-borda);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 34px var(--vidro-sombra)}
 .sheet .row{margin-left:4px}
+#tamOpts .opt:disabled{text-decoration:line-through;opacity:.55;cursor:not-allowed}
+@media (max-width:319px){.bar .ib{width:36px}.seg button{padding:8px 3px;font-size:11px}}
+:root{--on:#FFFFFF;--nevoa:rgba(62,50,42,.34);--veu:.14;--btn-sombra:rgba(115,82,143,.24);--trilho-on:#FAF7F2}
+/* ===== Lyam · acabamento do catálogo (rodadas do analista de design, 23/12/2026) ===== */
+dialog::backdrop,.scrim{background:var(--nevoa)!important;-webkit-backdrop-filter:blur(14px) saturate(120%)!important;backdrop-filter:blur(14px) saturate(120%)!important}
+.btn:not(.ghost),.bagbar{background:linear-gradient(180deg,rgba(255,255,255,var(--veu)),rgba(255,255,255,0) 60%),var(--roxo)!important;border:1px solid rgba(255,255,255,.16)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px var(--btn-sombra)!important}
+.btn.bagbar:not(.ghost){box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 24px var(--btn-sombra)!important}
+.tag,.nfotos,.badge{font-size:13px}.opt{min-width:44px;text-align:center}
+.card .pr s{display:block;margin:0 0 1px}
+@media (min-width:901px){.grid:not(:has(>.card:nth-child(4))){grid-template-columns:repeat(auto-fit,minmax(210px,250px));justify-content:center}}
+
 </style>
 </head>
 <body>
@@ -333,7 +344,7 @@ function renderF(){const tams=uniq(items.flatMap(i=>i.tam||[])).sort((a,b)=>pars
 function tg(k,v){F[k].has(v)?F[k].delete(v):F[k].add(v);upd()}
 function clearF(){const s=F.sort;F=blankF();F.sort=s;upd()}
 function filtered(){let r=items.filter(i=>(!ESP||i.de)&&(!F.grp.size||F.grp.has(i.grp))&&(!F.mat.size||F.mat.has(matOf(i)))
-  &&(!F.preco.size||PRICES.some(p=>F.preco.has(p.k)&&p.f(i.price)))&&(!F.tam.size||(i.tam||[]).some(t=>F.tam.has(t)))&&(!F.disp||i.status!=='esgotado'));
+  &&(!F.preco.size||PRICES.some(p=>F.preco.has(p.k)&&p.f(i.price)))&&(!F.tam.size||(i.tam||[]).some(t=>F.tam.has(t)&&!semTam(i,t)))&&(!F.disp||i.status!=='esgotado'));
   const s={menor:(a,b)=>a.price-b.price,maior:(a,b)=>b.price-a.price,az:(a,b)=>a.name.localeCompare(b.name)}[F.sort];
   if(s)r.sort(s);return r.sort((a,b)=>(a.status==='esgotado')-(b.status==='esgotado'))}
 function upd(){renderF();render()}
@@ -351,7 +362,7 @@ const gallery=i=>{const F=fotosOf(i);if(F.length<2)return `<div class="ph">${pho
   return `<div class="ph gal"><div class="track" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${esc(f)}" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':''}>`).join('')}</div>${tag(i)}<div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
 function galDots(t){const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.gdots button').forEach((b,j)=>b.classList.toggle('on',j===k))}
 function galGo(b,k){const t=b.closest('.gal').querySelector('.track');t.scrollTo({left:k*t.clientWidth,behavior:'smooth'})}
-const tag=i=>i.de&&i.status!=='esgotado'?'<span class="tag esp">Seleção especial</span>':i.status==='encomenda'?'<span class="tag esp">Sob encomenda</span>':i.status==='ultimas'?'<span class="tag last">Últimas peças</span>':i.status==='esgotado'?'<span class="tag">Esgotado</span>':'';
+const tag=i=>i.de&&i.status!=='esgotado'?'<span class="tag esp">Seleção especial</span>':i.status==='encomenda'?'<span class="tag esp">Sob encomenda</span>':i.status==='ultimas'&&i.ult?'<span class="tag last">Últimas peças</span>':i.status==='esgotado'?'<span class="tag">Esgotado</span>':'';
 function render(){if(ESTADO!=='ok'){chips.innerHTML='';count.textContent='';grid.setAttribute('aria-busy',ESTADO==='carregando');grid.innerHTML=ESTADO==='carregando'?'<div class="card esq" aria-hidden="true"><div class="ph"></div><h3></h3><small></small></div>'.repeat(6)+'<p class="sr" role="status">Carregando as peças</p>'
     :'<p class="empty" role="alert">Não consegui carregar as peças.<br>Confira sua internet.<br><button class="btn" style="width:auto;margin:18px auto 0;padding:12px 26px" onclick="buscarPecas()">Tentar de novo</button></p>';return}
   grid.removeAttribute('aria-busy');const r=filtered(),n=F.grp.size+F.mat.size+F.preco.size+F.tam.size+(F.disp?1:0);
@@ -369,7 +380,7 @@ function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+
   const out=i.status==='esgotado',back=wa(`Olá! A peça ${i.name} (${i.sku}) vai voltar ao estoque?`);
   sheet.innerHTML=`<div style="position:relative">${gallery(i)}<button class="close" onclick="dlg.close()" aria-label="Fechar">✕</button></div>
   <h2>${esc(i.name)}</h2><p class="price pr">${precoH(i)}</p>
-  ${(i.tam||[]).length&&!out?`<div class="grp"><h4>Tamanho</h4><div class="opts" id="tamOpts">${i.tam.map(t=>`<button class="opt ${t===selTam?'on':''}" onclick="pickTam(this,'${esc(t)}')">${esc(t)}</button>`).join('')}</div></div>`:''}
+  ${(i.tam||[]).length&&!out?`<div class="grp"><h4>Tamanho</h4><div class="opts" id="tamOpts">${i.tam.map(t=>`<button ${semTam(i,t)?`disabled aria-label="${esc(t)}, esgotado"`:''} class="opt ${t===selTam?'on':''}" data-t="${esc(t)}" onclick="pickTam(this,this.dataset.t)">${esc(t)}</button>`).join('')}</div></div>`:''}
   ${out?`<a class="btn" ${back?`href="${back}" target="_blank" rel="noopener"`:`href="#" onclick="msg('WhatsApp da loja ainda não cadastrado');return false"`}>Avisar quando voltar</a>`
    :`<div class="row"><div class="qty"><button onclick="q(-1)" aria-label="Menos">−</button><span id="selQ">1</span><button onclick="q(1)" aria-label="Mais">+</button></div>
      <button class="btn" onclick="addBag('${esc(i.sku)}')">Adicionar à sacola</button></div>`}
@@ -383,13 +394,14 @@ addEventListener('hashchange',()=>{const k=decodeURIComponent(location.hash.slic
 // ---------- Sacola → WhatsApp (a venda é fechada pela atendente) ----------
 let bag=[];try{bag=JSON.parse(store.get('lyam_sacola')||'[]')}catch(e){}
 const saveBag=()=>{store.set('lyam_sacola',JSON.stringify(bag));renderBag()};
-const bagLines=()=>bag.map(b=>({...b,i:items.find(x=>x.sku===b.sku)})).filter(b=>b.i&&b.i.status!=='esgotado');
+const semTam=(i,t)=>!!t&&(i.esg||[]).includes(t); // tamanho esgotado
+const bagLines=()=>bag.map(b=>({...b,i:items.find(x=>x.sku===b.sku)})).filter(b=>b.i&&b.i.status!=='esgotado'&&!semTam(b.i,b.tam));
 function addBag(sku){const i=items.find(x=>x.sku===sku);
   if((i.tam||[]).length&&!selTam){const g=document.getElementById('tamOpts');if(g){g.classList.remove('tamfalta');void g.offsetWidth;g.classList.add('tamfalta');g.scrollIntoView({behavior:'smooth',block:'center'})}msg('Escolha um tamanho');return}
   const ex=bag.find(b=>b.sku===sku&&b.tam===selTam);ex?ex.q=Math.min(9,ex.q+selQ):bag.push({sku,tam:selTam,q:selQ});
   saveBag();dlg.close();msg('Adicionado à sacola')}
 function bq(k,d){bag[k].q=Math.min(9,bag[k].q+d);if(bag[k].q<1)bag.splice(k,1);saveBag()}
-function renderBag(){if(ESTADO==='ok')bag=bag.filter(b=>items.some(x=>x.sku===b.sku&&x.status!=='esgotado'));
+function renderBag(){if(ESTADO==='ok')bag=bag.filter(b=>items.some(x=>x.sku===b.sku&&x.status!=='esgotado'&&!semTam(x,b.tam)));
   const lines=bagLines(),n=lines.reduce((a,b)=>a+b.q,0),tot=lines.reduce((a,b)=>a+b.q*b.i.price,0);
   bCount.textContent=n||'';bagbar.classList.toggle('show',n>0&&!sideB.classList.contains('show')&&!sideF.classList.contains('show'));
   bagbar.textContent=`Ver sacola (${n}) · ${brl(tot)}`;
