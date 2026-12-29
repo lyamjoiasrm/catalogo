@@ -318,7 +318,7 @@ html.escuro :is(.grp,.li,.side footer){border-color:rgba(222,200,245,.12)}
 <dialog id="dlg" onclick="if(event.target===this)this.close()"><div class="sheet" id="sheet"></div></dialog>
 <div class="toast" id="toast"></div>
 
-<script>window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
+<script>window.__LYAM_V__='a3ab8a05e1';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
 <script>
 // Armazenamento seguro: em visualizadores com sandbox (ex.: app Claude no celular) o localStorage é bloqueado.
 // Nesse caso usa memória e o protótipo continua funcionando (só não guarda entre aberturas).
@@ -480,6 +480,19 @@ async function buscarPecas(){if(buscando)return;buscando=true;if(ESTADO==='erro'
 if(window.__LYAM_API__&&!SRV){const g=store.get('lyam_vitrine');if(g)try{aplicarVitrine(g)}catch(e){}buscarPecas();
   let vista=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-vista>3e5){vista=Date.now();buscarPecas()}})}
 upd();renderBag();abrirPedida();
+
+// ---------- Atualização automática (catálogo do GitHub e ícone na tela inicial) ----------
+// Ao abrir ou voltar, compara a versão no ar com a desta página e recarrega se mudou.
+// Só recarrega com a cliente parada: sem ficha, sacola ou filtro em uso. A sacola fica guardada no aparelho.
+if(window.__LYAM_V__){let olhada=0;
+  const ocupada=()=>dlg.open||scrim.classList.contains('show')||JSON.stringify(F)!==JSON.stringify(blankF());
+  const conferirVersao=async()=>{if(document.visibilityState!=='visible'||Date.now()-olhada<6e4)return;olhada=Date.now();
+    try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;
+      const v=((await r.text()).match(/__LYAM_V__='(\w+)'/)||[])[1];if(!v||v===window.__LYAM_V__)return;
+      if(ocupada()){olhada=0;return} // tenta de novo na próxima volta
+      if(sessionStorage.getItem('lyam_v')===v)return; // já tentou esta versão: evita recarregar sem parar
+      sessionStorage.setItem('lyam_v',v);location.reload()}catch(e){}};
+  document.addEventListener('visibilitychange',conferirVersao);conferirVersao()}
 </script>
 <script>document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a,[onclick],summary');if(!t)return;t.classList.add('clk');setTimeout(()=>t.classList.remove('clk'),220)},true);</script>
 </body>
