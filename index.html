@@ -223,19 +223,20 @@ dialog::backdrop{background:color-mix(in srgb,var(--lilas) 18%,rgba(62,50,42,.32
 .esq h3{height:16px;width:80%;border-radius:8px}.esq small{display:block;height:12px;width:50%;border-radius:6px;margin-top:8px}
 @keyframes esq{to{background-position:-200% 0}}
 .demora{grid-column:1/-1;order:-1;opacity:0;animation:aparece .3s 3s forwards}@keyframes aparece{to{opacity:1}}
-.ph img{-webkit-user-select:none;user-select:none}.sheet .ph,.sheet .ph *{touch-action:pan-x pan-y}#zoom,#zoom *{touch-action:none}.sheet .ph img{cursor:zoom-in}
+.ph img{-webkit-user-select:none;user-select:none}#dlg,#dlg *{touch-action:pan-x pan-y}#zoom,#zoom *{touch-action:none}.sheet .ph img{cursor:zoom-in}
 .garr,.lupa{position:absolute;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--tinta);background:#FAF7F2cc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .garr{top:50%;margin-top:-22px;font-size:26px;line-height:1}.garr.ant{left:10px}.garr.prox{right:10px}.garr:disabled{display:none}
 .lupa{right:12px;bottom:12px}.lupa svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 html.escuro :is(.garr,.lupa){background:rgba(38,29,47,.86);color:#F3ECE4}
 #zoom{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#17111d;color:#fff;overflow:hidden}
-#zPalco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in}
-#zImg{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-select:none;user-select:none;will-change:transform}
+#zPalco{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:zoom-in;-webkit-user-select:none;user-select:none}#zPalco.perto{cursor:grab}#zPalco.perto~.zant,#zPalco.perto~.zprox{display:none}
+#zImg{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;will-change:transform}#zImg.suave{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .zb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;color:#fff;background:rgba(115,82,143,.85)}.zb[hidden]{display:none}
-.zx,.zant,.zprox,.zbarra{position:absolute}.zx{right:12px;top:calc(12px + env(safe-area-inset-top));font-size:18px}
+.zx,.zant,.zprox{position:absolute}.zx{right:12px;top:calc(12px + env(safe-area-inset-top));font-size:18px}
 .zant,.zprox{top:50%;margin-top:-24px}.zant{left:10px}.zprox{right:10px}
-.zbarra{left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
-#zNum{min-width:56px;text-align:center;font-size:14px;font-weight:600}
+#zN,#zDica{position:absolute;left:50%;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(115,82,143,.85);font-size:14px;font-weight:500;white-space:nowrap;pointer-events:none}
+#zN{top:calc(17px + env(safe-area-inset-top))}#zN:empty{display:none}#zDica{bottom:calc(22px + env(safe-area-inset-bottom));transition:opacity .4s}#zDica.some{opacity:0}
+@media (prefers-reduced-motion:reduce){#zImg.suave{transition:none}}
 @media (prefers-reduced-motion:reduce){.esq *{animation:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* ---------- Passe do analista de design (2026-12-23) ---------- */
@@ -330,15 +331,12 @@ html.escuro :is(.grp,.li,.side footer){border-color:rgba(222,200,245,.12)}
 </aside>
 
 <dialog id="dlg" onclick="if(event.target===this)this.close()"><div class="sheet" id="sheet"></div></dialog>
-<dialog id="zoom" aria-label="Foto ampliada">
-  <div id="zPalco"><img id="zImg" alt="" draggable="false"></div>
-  <button class="zb zx" onclick="zoom.close()" aria-label="Fechar">✕</button>
-  <button class="zb zant" onclick="zFoto(-1)" aria-label="Foto anterior">‹</button><button class="zb zprox" onclick="zFoto(1)" aria-label="Próxima foto">›</button>
-  <div class="zbarra"><button class="zb" onclick="zEscala(z.e/1.6)" aria-label="Diminuir">−</button><span id="zNum" aria-live="polite"></span><button class="zb" onclick="zEscala(z.e*1.6)" aria-label="Aumentar">+</button></div>
-</dialog>
+<dialog id="zoom" aria-label="Foto ampliada"><div id="zPalco"><img id="zImg" alt="" draggable="false"></div><div id="zN" role="status"></div>
+  <button class="zb zant" id="zAnt" onclick="zAnda(-1)" aria-label="Foto anterior">‹</button><button class="zb zprox" id="zPro" onclick="zAnda(1)" aria-label="Próxima foto">›</button>
+  <button class="zb zx" onclick="zoom.close()" aria-label="Fechar">✕</button><div id="zDica"></div></dialog>
 <div class="toast" id="toast"></div>
 
-<script>window.__LYAM_V__='d95b660857';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
+<script>window.__LYAM_V__='d258f0d8da';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
 <script>
 // Armazenamento seguro: em visualizadores com sandbox (ex.: app Claude no celular) o localStorage é bloqueado.
 // Nesse caso usa memória e o protótipo continua funcionando (só não guarda entre aberturas).
@@ -455,40 +453,61 @@ function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+
    :`<div class="row"><div class="qty"><button onclick="q(-1)" aria-label="Menos">−</button><span id="selQ">1</span><button onclick="q(1)" aria-label="Mais">+</button></div>
      <button class="btn" onclick="addBag('${esc(i.sku)}')">Adicionar à sacola</button></div>`}
   <p class="mat fimficha">${esc(i.cat)} · ${esc(i.sku)}</p>${!out&&wa('')?`<a class="duvida" href="${wa(`Olá! Tenho uma dúvida sobre ${i.name} (${i.sku}).`)}" target="_blank" rel="noopener">Dúvida sobre esta peça? Chamar no WhatsApp</a>`:''}`;
-  dlg.showModal()}
-// ---------- Foto ampliada: pinça, toque ou + para aproximar; arrastar para ver os detalhes ----------
+  dlg.showModal();travaPagina()}
+// ---------- Foto em tela cheia, com zoom ----------
+// Dois toques, pinça, roda do mouse ou clique. Ampliada, arrasta para ver os detalhes; no tamanho normal,
+// arrastar para o lado troca a foto e puxar para baixo fecha.
 const galAtual=()=>{const t=sheet.querySelector('.track');return t?Math.round(t.scrollLeft/t.clientWidth):0};
-const z={l:[],k:0,e:1,x:0,y:0,dedos:new Map(),ini:null,andou:0};
-function abrirZoom(k){z.l=[...sheet.querySelectorAll('.ph img')];if(!z.l.length)return;z.k=k;zoom.showModal();zMostra();tiraZoomDaPagina()}
-// O iPhone amplia a página inteira na pinça e os botões saem da tela: sobre as fotos, só o visualizador amplia.
-function tiraZoomDaPagina(){const m=document.querySelector('meta[name=viewport]');if(!m||!window.visualViewport||visualViewport.scale<=1.01)return;
-  const antes=m.content;m.content=antes+',maximum-scale=1';setTimeout(()=>m.content=antes,350)}
-const naFoto=e=>e.target.closest&&e.target.closest('#zoom,.sheet .ph');
-['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>{if(!naFoto(e))return;e.preventDefault();
-  if(t==='gesturestart'&&!zoom.open)abrirZoom(galAtual())},{passive:false})); // eventos só do Safari
-document.addEventListener('touchmove',e=>{if(e.touches.length>1&&naFoto(e))e.preventDefault()},{passive:false});
-function zMostra(){const o=z.l[z.k];zImg.src=o.getAttribute('src');zImg.alt=o.alt;z.e=1;z.x=z.y=0;zPinta();
-  zoom.querySelector('.zant').hidden=z.k<=0;zoom.querySelector('.zprox').hidden=z.k>=z.l.length-1}
-function zFoto(d){const k=z.k+d;if(k<0||k>=z.l.length)return;z.k=k;zMostra()}
-function zPinta(){const mx=Math.max(0,(zImg.offsetWidth*z.e-zPalco.clientWidth)/2),my=Math.max(0,(zImg.offsetHeight*z.e-zPalco.clientHeight)/2);
-  z.x=Math.max(-mx,Math.min(mx,z.x));z.y=Math.max(-my,Math.min(my,z.y));zImg.style.transform=`translate(${z.x}px,${z.y}px) scale(${z.e})`;zNum.textContent=Math.round(z.e*100)+'%'}
-const zPonto=(cx,cy)=>{const r=zPalco.getBoundingClientRect();return[cx-r.left-r.width/2,cy-r.top-r.height/2]};
-function zEscala(e,p=[0,0]){e=Math.max(1,Math.min(5,e));const f=e/z.e;z.x=p[0]-(p[0]-z.x)*f;z.y=p[1]-(p[1]-z.y)*f;z.e=e;zPinta()}
-const zPar=()=>{const[a,b]=[...z.dedos.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:zPonto((a[0]+b[0])/2,(a[1]+b[1])/2)}};
-zPalco.addEventListener('pointerdown',e=>{try{zPalco.setPointerCapture(e.pointerId)}catch(_){}z.dedos.set(e.pointerId,[e.clientX,e.clientY]);
-  if(z.dedos.size===1){z.ini=[e.clientX,e.clientY];z.andou=0;z.multi=false}else z.multi=true});
-zPalco.addEventListener('pointermove',e=>{const a=z.dedos.get(e.pointerId);if(!a)return;const antes=z.dedos.size===2?zPar():null;z.dedos.set(e.pointerId,[e.clientX,e.clientY]);
-  if(antes){const d=zPar();z.x+=d.m[0]-antes.m[0];z.y+=d.m[1]-antes.m[1];zEscala(z.e*d.d/antes.d,d.m)}
-  else{z.andou=Math.max(z.andou,Math.hypot(e.clientX-z.ini[0],e.clientY-z.ini[1]));if(z.e>1){z.x+=e.clientX-a[0];z.y+=e.clientY-a[1];zPinta()}}});
-function zSolta(e){if(!z.dedos.delete(e.pointerId)||z.dedos.size||e.type==='pointercancel')return;
-  if(z.multi)return;
-  if(z.andou<8)zEscala(z.e>1?1:2.5,zPonto(e.clientX,e.clientY)); // toque simples aproxima e volta
-  else if(z.e===1){const dx=e.clientX-z.ini[0];if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(e.clientY-z.ini[1]))zFoto(dx<0?1:-1)}}
-zPalco.addEventListener('pointerup',zSolta);zPalco.addEventListener('pointercancel',zSolta);
-zPalco.addEventListener('wheel',e=>{e.preventDefault();zEscala(z.e*(e.deltaY<0?1.2:1/1.2),zPonto(e.clientX,e.clientY))},{passive:false});
-zoom.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')zFoto(-1);if(e.key==='ArrowRight')zFoto(1)});
-zoom.addEventListener('close',()=>{const t=sheet.querySelector('.track');if(t)t.scrollLeft=z.k*t.clientWidth;z.dedos.clear()});
+const ZMAX=5,zP=new Map();let Z=null,zG=null,zToque=null;
+// Trava o zoom da página (o do Safari) com a ficha ou a foto aberta. O limite na viewport também desfaz um zoom já ligado.
+const vpMeta=document.querySelector('meta[name=viewport]'),vpBase=vpMeta.content,vv=window.visualViewport;
+function travaPagina(){const c=vpBase+(dlg.open||zoom.open?', maximum-scale=1':'');if(vpMeta.content!==c)vpMeta.content=c}
+[dlg,zoom].forEach(d=>{['gesturestart','gesturechange','gestureend'].forEach(n=>d.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+  d.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});d.addEventListener('close',travaPagina)});
+// Dois dedos na foto da ficha abrem a tela cheia
+sheet.addEventListener('gesturestart',e=>{if(!zoom.open&&e.target.closest('.ph'))abrirZoom(galAtual())}); // só o Safari
+let abrePinca=0;const entre=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+sheet.addEventListener('touchstart',e=>{abrePinca=0;if(e.touches.length===2){e.preventDefault();if(e.target.closest('.ph'))abrePinca=entre(e)}},{passive:false});
+sheet.addEventListener('touchmove',e=>{if(abrePinca&&!zoom.open&&e.touches.length===2&&entre(e)>abrePinca*1.12){abrePinca=0;abrirZoom(galAtual());if(zoom.open){Z.s=2;zPoe(true)}}},{passive:true});
 sheet.addEventListener('click',e=>{const i=e.target.closest('.ph img');if(i)abrirZoom([...sheet.querySelectorAll('.ph img')].indexOf(i))});
+// Se mesmo assim a página estiver ampliada, o visualizador ocupa só a parte visível: o ✕ e as setas não saem da tela
+function zCabe(){if(!vv||!zoom.open)return;const s=zoom.style,g=vv.scale>1.01;s.left=g?vv.offsetLeft+'px':'';s.top=g?vv.offsetTop+'px':'';s.right=s.bottom=g?'auto':'';s.width=g?vv.width+'px':'';s.height=g?vv.height+'px':'';if(Z)zPoe()}
+if(vv)['resize','scroll'].forEach(n=>vv.addEventListener(n,zCabe));
+function abrirZoom(k){const l=[...sheet.querySelectorAll('.ph img')];if(!l.length)return;Z={l};
+  zDica.textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'Clique para ampliar':'Dois toques ou dois dedos para ampliar';
+  zDica.classList.remove('some');clearTimeout(abrirZoom.t);abrirZoom.t=setTimeout(()=>zDica.classList.add('some'),2600);
+  zP.clear();zG=zToque=null;zoom.showModal();travaPagina();zCabe();zFoto(k)}
+function zFoto(k){const o=Z.l[k],u=o.getAttribute('src');Object.assign(Z,{k,s:1,x:0,y:0});zImg.alt=o.alt;zImg.src=u;zPoe();
+  const g=/^https:\/\/lh3\./.test(u)?fotoT(u,2000):u;if(g!==u){const n=new Image();n.onload=()=>{if(zoom.open&&Z.k===k)zImg.src=g};n.src=g} // versão maior, se existir
+  zN.textContent=Z.l.length>1?`${k+1} de ${Z.l.length}`:'';zAnt.hidden=k<1;zPro.hidden=k>=Z.l.length-1}
+const zAnda=d=>{const k=Z.k+d;if(k>=0&&k<Z.l.length)zFoto(k)};
+const zC=()=>{const r=zPalco.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+// Aplica o zoom sem deixar a foto fugir da tela
+function zPoe(suave){const W=zPalco.clientWidth,H=zPalco.clientHeight,r=zImg.naturalWidth?zImg.naturalWidth/zImg.naturalHeight:.8,w=Math.min(W,H*r),h=w/r;
+  if(Z.s>1){const mx=Math.max(0,(w*Z.s-W)/2),my=Math.max(0,(h*Z.s-H)/2);Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-my,Math.min(my,Z.y))}
+  zImg.classList.toggle('suave',!!suave);zPalco.classList.toggle('perto',Z.s>1);zImg.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
+zImg.addEventListener('load',()=>Z&&zPoe());
+// Muda o zoom mantendo parado o ponto tocado
+function zEm(s,px,py,suave){s=Math.max(1,Math.min(ZMAX,s));const c=zC(),cx=px-c.x,cy=py-c.y,f=s/Z.s;Z.x=cx-(cx-Z.x)*f;Z.y=cy-(cy-Z.y)*f;Z.s=s;if(s===1)Z.x=Z.y=0;zPoe(suave)}
+const zMeio=()=>{const[a,b]=[...zP.values()];return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1}:{x:a.x,y:a.y,d:1}};
+const zComeca=()=>{const m=zMeio();zG={...m,s:Z.s,x0:Z.x,y0:Z.y,t:zG?zG.t:Date.now(),multi:zP.size>1||!!(zG&&zG.multi)}};
+zPalco.addEventListener('pointerdown',e=>{if(e.button)return;zP.set(e.pointerId,{x:e.clientX,y:e.clientY});try{zPalco.setPointerCapture(e.pointerId)}catch(x){}if(zP.size===1)zG=null;zComeca()});
+zPalco.addEventListener('pointermove',e=>{if(!zP.has(e.pointerId)||!zG)return;zP.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=zMeio();
+  if(zP.size>1){const s=Math.max(1,Math.min(ZMAX,zG.s*m.d/zG.d)),f=s/zG.s,{x:W,y:H}=zC();Z.s=s;Z.x=m.x-W-(zG.x-W-zG.x0)*f;Z.y=m.y-H-(zG.y-H-zG.y0)*f;zPoe()}
+  else{Z.x=zG.x0+m.x-zG.x;Z.y=Z.s>1?zG.y0+m.y-zG.y:0;zPoe()}});
+function zSolta(e){const p=zP.get(e.pointerId);if(!p)return;zP.delete(e.pointerId);if(zP.size){zComeca();return}
+  const g=zG,dx=p.x-g.x,dy=p.y-g.y,parado=!g.multi&&Math.hypot(dx,dy)<10&&Date.now()-g.t<350;zG=null;
+  if(e.type==='pointercancel'){if(Z.s<=1)Z.x=Z.y=0;zPoe(true);return}
+  if(parado){const dois=zToque&&Date.now()-zToque.t<320&&Math.hypot(p.x-zToque.x,p.y-zToque.y)<40;
+    if(e.pointerType==='mouse'||dois){zToque=null;zEm(Z.s>1?1:2.5,p.x,p.y,true)}else{zToque={...p,t:Date.now()};if(Z.s<=1){Z.x=0;zPoe()}}return}
+  if(Z.s<=1.02){Z.s=1;Z.x=Z.y=0;if(!g.multi){if(dy>110&&dy>Math.abs(dx)*1.5){zoom.close();return}
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){const k=Z.k;zAnda(dx<0?1:-1);if(Z.k!==k)return}}}zPoe(true)}
+zPalco.addEventListener('pointerup',zSolta);zPalco.addEventListener('pointercancel',zSolta);
+['touchstart','touchend'].forEach(n=>zPalco.addEventListener(n,e=>e.preventDefault(),{passive:false})); // iPhone: dois toques não ampliam a página
+zPalco.addEventListener('wheel',e=>{e.preventDefault();zEm(Z.s*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),e.clientX,e.clientY)},{passive:false});
+zoom.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();zAnda(d)}else if(e.key==='+'||e.key==='=')zEm(Z.s*1.5,innerWidth/2,innerHeight/2,true);else if(e.key==='-')zEm(Z.s/1.5,innerWidth/2,innerHeight/2,true)});
+zoom.addEventListener('close',()=>{const t=sheet.querySelector('.track');if(t&&Z)t.scrollTo({left:Z.k*t.clientWidth,behavior:'instant'});zImg.removeAttribute('src');zP.clear();zoom.style.cssText=''}); // a ficha fica na foto que estava vendo
+addEventListener('resize',()=>{if(zoom.open)zPoe()});
 function pickTam(el,t){selTam=t;el.parentElement.classList.remove('tamfalta');document.querySelectorAll('#tamOpts .opt').forEach(b=>b.classList.toggle('on',b===el))}
 function q(d){selQ=Math.max(1,Math.min(9,selQ+d));document.getElementById('selQ').textContent=selQ}
 dlg.addEventListener('close',()=>setHash(location.pathname));
