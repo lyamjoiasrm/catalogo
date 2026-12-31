@@ -223,6 +223,19 @@ dialog::backdrop{background:color-mix(in srgb,var(--lilas) 18%,rgba(62,50,42,.32
 .esq h3{height:16px;width:80%;border-radius:8px}.esq small{display:block;height:12px;width:50%;border-radius:6px;margin-top:8px}
 @keyframes esq{to{background-position:-200% 0}}
 .demora{grid-column:1/-1;order:-1;opacity:0;animation:aparece .3s 3s forwards}@keyframes aparece{to{opacity:1}}
+.ph img{-webkit-user-select:none;user-select:none}.sheet .ph img{cursor:zoom-in}
+.garr,.lupa{position:absolute;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--tinta);background:#FAF7F2cc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.garr{top:50%;margin-top:-22px;font-size:26px;line-height:1}.garr.ant{left:10px}.garr.prox{right:10px}.garr:disabled{display:none}
+.lupa{right:12px;bottom:12px}.lupa svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html.escuro :is(.garr,.lupa){background:rgba(38,29,47,.86);color:#F3ECE4}
+#zoom{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#17111d;color:#fff;overflow:hidden}
+#zPalco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in}
+#zImg{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-select:none;user-select:none;will-change:transform}
+.zb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;color:#fff;background:rgba(115,82,143,.85)}.zb[hidden]{display:none}
+.zx,.zant,.zprox,.zbarra{position:absolute}.zx{right:12px;top:calc(12px + env(safe-area-inset-top));font-size:18px}
+.zant,.zprox{top:50%;margin-top:-24px}.zant{left:10px}.zprox{right:10px}
+.zbarra{left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+#zNum{min-width:56px;text-align:center;font-size:14px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.esq *{animation:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* ---------- Passe do analista de design (2026-12-23) ---------- */
@@ -317,9 +330,15 @@ html.escuro :is(.grp,.li,.side footer){border-color:rgba(222,200,245,.12)}
 </aside>
 
 <dialog id="dlg" onclick="if(event.target===this)this.close()"><div class="sheet" id="sheet"></div></dialog>
+<dialog id="zoom" aria-label="Foto ampliada">
+  <div id="zPalco"><img id="zImg" alt="" draggable="false"></div>
+  <button class="zb zx" onclick="zoom.close()" aria-label="Fechar">✕</button>
+  <button class="zb zant" onclick="zFoto(-1)" aria-label="Foto anterior">‹</button><button class="zb zprox" onclick="zFoto(1)" aria-label="Próxima foto">›</button>
+  <div class="zbarra"><button class="zb" onclick="zEscala(z.e/1.6)" aria-label="Diminuir">−</button><span id="zNum" aria-live="polite"></span><button class="zb" onclick="zEscala(z.e*1.6)" aria-label="Aumentar">+</button></div>
+</dialog>
 <div class="toast" id="toast"></div>
 
-<script>window.__LYAM_V__='11faaee6fa';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
+<script>window.__LYAM_V__='9c6b19418f';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
 <script>
 // Armazenamento seguro: em visualizadores com sandbox (ex.: app Claude no celular) o localStorage é bloqueado.
 // Nesse caso usa memória e o protótipo continua funcionando (só não guarda entre aberturas).
@@ -408,8 +427,10 @@ const photo=(i,w,pressa)=>(i=>i.foto?`<img ${pressa?'fetchpriority="high"':'load
 const previa=u=>`style="background:url('${esc(fotoT(u,600)).replace(/&#39;/g,'%27')}') center/cover"`;
 // Carrossel da ficha: arrasta para o lado, pontinhos mostram a foto atual
 const gallery=i=>{const F=fotosOf(i);if(F.length<2)return `<div class="ph">${F.length?photo(i,0,true).replace('<img ',`<img ${previa(F[0])} `):photo(i)}${tag(i)}</div>`;
-  return `<div class="ph gal"><div class="track" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${esc(f)}" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':previa(f)}>`).join('')}</div>${tag(i)}<div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
-function galDots(t){const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.gdots button').forEach((b,j)=>b.classList.toggle('on',j===k))}
+  return `<div class="ph gal"><div class="track" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${esc(f)}" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':previa(f)}>`).join('')}</div>${tag(i)}<button class="garr ant" aria-label="Foto anterior" onclick="galPasso(this,-1)" disabled>‹</button><button class="garr prox" aria-label="Próxima foto" onclick="galPasso(this,1)">›</button><div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
+function galDots(t){const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.gdots button').forEach((b,j)=>b.classList.toggle('on',j===k));
+  const [a,p]=t.parentElement.querySelectorAll('.garr');a.disabled=k<=0;p.disabled=k>=t.children.length-1}
+function galPasso(b,d){const t=b.closest('.gal').querySelector('.track');t.scrollBy({left:d*t.clientWidth,behavior:'smooth'})}
 function galGo(b,k){const t=b.closest('.gal').querySelector('.track');t.scrollTo({left:k*t.clientWidth,behavior:'smooth'})}
 const tag=i=>i.de&&i.status!=='esgotado'?'<span class="tag esp">Seleção especial</span>':i.status==='encomenda'?'<span class="tag esp">Sob encomenda</span>':i.status==='ultimas'&&i.ult?'<span class="tag last">Últimas peças</span>':i.status==='esgotado'?'<span class="tag">Esgotado</span>':'';
 function render(){if(ESTADO!=='ok'){chips.innerHTML='';count.textContent='';grid.setAttribute('aria-busy',ESTADO==='carregando');grid.innerHTML=ESTADO==='carregando'?'<div class="card esq" aria-hidden="true"><div class="ph"></div><h3></h3><small></small></div>'.repeat(6)+'<p class="sr" role="status">Carregando as peças</p><p class="empty demora">Carregando as peças, leva alguns segundos…</p>'
@@ -427,7 +448,7 @@ function render(){if(ESTADO!=='ok'){chips.innerHTML='';count.textContent='';grid
 let selTam=null,selQ=1;
 function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+encodeURIComponent(sku));selTam=(i.tam||[]).length===1?i.tam[0]:null;selQ=1;
   const out=i.status==='esgotado',back=wa(`Olá! A peça ${i.name} (${i.sku}) vai voltar ao estoque?`);
-  sheet.innerHTML=`<div style="position:relative">${gallery(i)}<button class="close" onclick="dlg.close()" aria-label="Fechar">✕</button></div>
+  sheet.innerHTML=`<div style="position:relative">${gallery(i)}<button class="close" onclick="dlg.close()" aria-label="Fechar">✕</button>${fotosOf(i).length?`<button class="lupa" onclick="abrirZoom(galAtual())" aria-label="Ampliar foto"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M8 11h6M11 8v6"/></svg></button>`:''}</div>
   <h2>${esc(i.name)}</h2><p class="price pr">${precoH(i)}</p>
   ${(i.tam||[]).length&&!out?`<div class="grp"><h4>Tamanho</h4><div class="opts" id="tamOpts">${i.tam.map(t=>`<button ${semTam(i,t)?`disabled aria-label="${esc(t)}, esgotado"`:''} class="opt ${t===selTam?'on':''}" data-t="${esc(t)}" onclick="pickTam(this,this.dataset.t)">${esc(t)}</button>`).join('')}</div></div>`:''}
   ${out?`<a class="btn" ${back?`href="${back}" target="_blank" rel="noopener"`:`href="#" onclick="msg('WhatsApp da loja ainda não cadastrado');return false"`}>Avisar quando voltar</a>`
@@ -435,6 +456,32 @@ function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+
      <button class="btn" onclick="addBag('${esc(i.sku)}')">Adicionar à sacola</button></div>`}
   <p class="mat fimficha">${esc(i.cat)} · ${esc(i.sku)}</p>${!out&&wa('')?`<a class="duvida" href="${wa(`Olá! Tenho uma dúvida sobre ${i.name} (${i.sku}).`)}" target="_blank" rel="noopener">Dúvida sobre esta peça? Chamar no WhatsApp</a>`:''}`;
   dlg.showModal()}
+// ---------- Foto ampliada: pinça, toque ou + para aproximar; arrastar para ver os detalhes ----------
+const galAtual=()=>{const t=sheet.querySelector('.track');return t?Math.round(t.scrollLeft/t.clientWidth):0};
+const z={l:[],k:0,e:1,x:0,y:0,dedos:new Map(),ini:null,andou:0};
+function abrirZoom(k){z.l=[...sheet.querySelectorAll('.ph img')];if(!z.l.length)return;z.k=k;zMostra();zoom.showModal()}
+function zMostra(){const o=z.l[z.k];zImg.src=o.getAttribute('src');zImg.alt=o.alt;z.e=1;z.x=z.y=0;zPinta();
+  zoom.querySelector('.zant').hidden=z.k<=0;zoom.querySelector('.zprox').hidden=z.k>=z.l.length-1}
+function zFoto(d){const k=z.k+d;if(k<0||k>=z.l.length)return;z.k=k;zMostra()}
+function zPinta(){const mx=Math.max(0,(zImg.offsetWidth*z.e-zPalco.clientWidth)/2),my=Math.max(0,(zImg.offsetHeight*z.e-zPalco.clientHeight)/2);
+  z.x=Math.max(-mx,Math.min(mx,z.x));z.y=Math.max(-my,Math.min(my,z.y));zImg.style.transform=`translate(${z.x}px,${z.y}px) scale(${z.e})`;zNum.textContent=Math.round(z.e*100)+'%'}
+const zPonto=(cx,cy)=>{const r=zPalco.getBoundingClientRect();return[cx-r.left-r.width/2,cy-r.top-r.height/2]};
+function zEscala(e,p=[0,0]){e=Math.max(1,Math.min(5,e));const f=e/z.e;z.x=p[0]-(p[0]-z.x)*f;z.y=p[1]-(p[1]-z.y)*f;z.e=e;zPinta()}
+const zPar=()=>{const[a,b]=[...z.dedos.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:zPonto((a[0]+b[0])/2,(a[1]+b[1])/2)}};
+zPalco.addEventListener('pointerdown',e=>{try{zPalco.setPointerCapture(e.pointerId)}catch(_){}z.dedos.set(e.pointerId,[e.clientX,e.clientY]);
+  if(z.dedos.size===1){z.ini=[e.clientX,e.clientY];z.andou=0;z.multi=false}else z.multi=true});
+zPalco.addEventListener('pointermove',e=>{const a=z.dedos.get(e.pointerId);if(!a)return;const antes=z.dedos.size===2?zPar():null;z.dedos.set(e.pointerId,[e.clientX,e.clientY]);
+  if(antes){const d=zPar();z.x+=d.m[0]-antes.m[0];z.y+=d.m[1]-antes.m[1];zEscala(z.e*d.d/antes.d,d.m)}
+  else{z.andou=Math.max(z.andou,Math.hypot(e.clientX-z.ini[0],e.clientY-z.ini[1]));if(z.e>1){z.x+=e.clientX-a[0];z.y+=e.clientY-a[1];zPinta()}}});
+function zSolta(e){if(!z.dedos.delete(e.pointerId)||z.dedos.size||e.type==='pointercancel')return;
+  if(z.multi)return;
+  if(z.andou<8)zEscala(z.e>1?1:2.5,zPonto(e.clientX,e.clientY)); // toque simples aproxima e volta
+  else if(z.e===1){const dx=e.clientX-z.ini[0];if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(e.clientY-z.ini[1]))zFoto(dx<0?1:-1)}}
+zPalco.addEventListener('pointerup',zSolta);zPalco.addEventListener('pointercancel',zSolta);
+zPalco.addEventListener('wheel',e=>{e.preventDefault();zEscala(z.e*(e.deltaY<0?1.2:1/1.2),zPonto(e.clientX,e.clientY))},{passive:false});
+zoom.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')zFoto(-1);if(e.key==='ArrowRight')zFoto(1)});
+zoom.addEventListener('close',()=>{const t=sheet.querySelector('.track');if(t)t.scrollLeft=z.k*t.clientWidth;z.dedos.clear()});
+sheet.addEventListener('click',e=>{const i=e.target.closest('.ph img');if(i)abrirZoom([...sheet.querySelectorAll('.ph img')].indexOf(i))});
 function pickTam(el,t){selTam=t;el.parentElement.classList.remove('tamfalta');document.querySelectorAll('#tamOpts .opt').forEach(b=>b.classList.toggle('on',b===el))}
 function q(d){selQ=Math.max(1,Math.min(9,selQ+d));document.getElementById('selQ').textContent=selQ}
 dlg.addEventListener('close',()=>setHash(location.pathname));
