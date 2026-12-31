@@ -223,7 +223,7 @@ dialog::backdrop{background:color-mix(in srgb,var(--lilas) 18%,rgba(62,50,42,.32
 .esq h3{height:16px;width:80%;border-radius:8px}.esq small{display:block;height:12px;width:50%;border-radius:6px;margin-top:8px}
 @keyframes esq{to{background-position:-200% 0}}
 .demora{grid-column:1/-1;order:-1;opacity:0;animation:aparece .3s 3s forwards}@keyframes aparece{to{opacity:1}}
-.ph img{-webkit-user-select:none;user-select:none}.sheet .ph img{cursor:zoom-in}
+.ph img{-webkit-user-select:none;user-select:none}.sheet .ph,.sheet .ph *{touch-action:pan-x pan-y}#zoom,#zoom *{touch-action:none}.sheet .ph img{cursor:zoom-in}
 .garr,.lupa{position:absolute;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--tinta);background:#FAF7F2cc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .garr{top:50%;margin-top:-22px;font-size:26px;line-height:1}.garr.ant{left:10px}.garr.prox{right:10px}.garr:disabled{display:none}
 .lupa{right:12px;bottom:12px}.lupa svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -338,7 +338,7 @@ html.escuro :is(.grp,.li,.side footer){border-color:rgba(222,200,245,.12)}
 </dialog>
 <div class="toast" id="toast"></div>
 
-<script>window.__LYAM_V__='9c6b19418f';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
+<script>window.__LYAM_V__='d95b660857';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
 <script>
 // Armazenamento seguro: em visualizadores com sandbox (ex.: app Claude no celular) o localStorage é bloqueado.
 // Nesse caso usa memória e o protótipo continua funcionando (só não guarda entre aberturas).
@@ -459,7 +459,14 @@ function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+
 // ---------- Foto ampliada: pinça, toque ou + para aproximar; arrastar para ver os detalhes ----------
 const galAtual=()=>{const t=sheet.querySelector('.track');return t?Math.round(t.scrollLeft/t.clientWidth):0};
 const z={l:[],k:0,e:1,x:0,y:0,dedos:new Map(),ini:null,andou:0};
-function abrirZoom(k){z.l=[...sheet.querySelectorAll('.ph img')];if(!z.l.length)return;z.k=k;zMostra();zoom.showModal()}
+function abrirZoom(k){z.l=[...sheet.querySelectorAll('.ph img')];if(!z.l.length)return;z.k=k;zoom.showModal();zMostra();tiraZoomDaPagina()}
+// O iPhone amplia a página inteira na pinça e os botões saem da tela: sobre as fotos, só o visualizador amplia.
+function tiraZoomDaPagina(){const m=document.querySelector('meta[name=viewport]');if(!m||!window.visualViewport||visualViewport.scale<=1.01)return;
+  const antes=m.content;m.content=antes+',maximum-scale=1';setTimeout(()=>m.content=antes,350)}
+const naFoto=e=>e.target.closest&&e.target.closest('#zoom,.sheet .ph');
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>{if(!naFoto(e))return;e.preventDefault();
+  if(t==='gesturestart'&&!zoom.open)abrirZoom(galAtual())},{passive:false})); // eventos só do Safari
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&naFoto(e))e.preventDefault()},{passive:false});
 function zMostra(){const o=z.l[z.k];zImg.src=o.getAttribute('src');zImg.alt=o.alt;z.e=1;z.x=z.y=0;zPinta();
   zoom.querySelector('.zant').hidden=z.k<=0;zoom.querySelector('.zprox').hidden=z.k>=z.l.length-1}
 function zFoto(d){const k=z.k+d;if(k<0||k>=z.l.length)return;z.k=k;zMostra()}
