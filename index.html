@@ -222,6 +222,7 @@ dialog::backdrop{background:color-mix(in srgb,var(--lilas) 18%,rgba(62,50,42,.32
 .esq{pointer-events:none}.esq .ph,.esq h3,.esq small{background:linear-gradient(100deg,var(--bege2) 40%,var(--off) 50%,var(--bege2) 60%);background-size:200% 100%;animation:esq 1.4s linear infinite}
 .esq h3{height:16px;width:80%;border-radius:8px}.esq small{display:block;height:12px;width:50%;border-radius:6px;margin-top:8px}
 @keyframes esq{to{background-position:-200% 0}}
+.demora{grid-column:1/-1;order:-1;opacity:0;animation:aparece .3s 3s forwards}@keyframes aparece{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.esq *{animation:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* ---------- Passe do analista de design (2026-12-23) ---------- */
@@ -318,7 +319,7 @@ html.escuro :is(.grp,.li,.side footer){border-color:rgba(222,200,245,.12)}
 <dialog id="dlg" onclick="if(event.target===this)this.close()"><div class="sheet" id="sheet"></div></dialog>
 <div class="toast" id="toast"></div>
 
-<script>window.__LYAM_V__='70bfb1bd82';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
+<script>window.__LYAM_V__='11faaee6fa';window.__LYAM_API__='https://script.google.com/macros/s/AKfycbyt3aoB85SNmdRlS_JZc2-lyharfygFNPlakZTGhfcYQ_klT7gXn5irfYaXsZ5tl4BqkA/exec'</script>
 <script>
 // Armazenamento seguro: em visualizadores com sandbox (ex.: app Claude no celular) o localStorage é bloqueado.
 // Nesse caso usa memória e o protótipo continua funcionando (só não guarda entre aberturas).
@@ -402,21 +403,23 @@ const fotoT=(u,w)=>String(u).replace(/^(https:\/\/lh3\.googleusercontent\.com\/d
 // Se o tamanho menor falhar, volta para a foto original (uma vez só)
 const fotoErro=(el,u)=>{el.onerror=null;el.src=u};
 const fotosOf=i=>i.fotos&&i.fotos.length?i.fotos:(i.foto?[i.foto]:[]);
-const photo=(i,w)=>(i=>i.foto?`<img loading="lazy" decoding="async" src="${esc(w?fotoT(i.foto,w):i.foto)}" data-o="${esc(i.foto)}" alt="${esc(i.name)}" onerror="fotoErro(this,this.dataset.o)">`:`<span class="ini">${esc((i.name||'?')[0])}</span>`)({...i,foto:fotosOf(i)[0]});
+// pressa: foto que aparece já na primeira tela
+const photo=(i,w,pressa)=>(i=>i.foto?`<img ${pressa?'fetchpriority="high"':'loading="lazy"'} decoding="async" src="${esc(w?fotoT(i.foto,w):i.foto)}" data-o="${esc(i.foto)}" alt="${esc(i.name)}" onerror="fotoErro(this,this.dataset.o)">`:`<span class="ini">${esc((i.name||'?')[0])}</span>`)({...i,foto:fotosOf(i)[0]});
+const previa=u=>`style="background:url('${esc(fotoT(u,600)).replace(/&#39;/g,'%27')}') center/cover"`;
 // Carrossel da ficha: arrasta para o lado, pontinhos mostram a foto atual
-const gallery=i=>{const F=fotosOf(i);if(F.length<2)return `<div class="ph">${photo(i)}${tag(i)}</div>`;
-  return `<div class="ph gal"><div class="track" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${esc(f)}" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':''}>`).join('')}</div>${tag(i)}<div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
+const gallery=i=>{const F=fotosOf(i);if(F.length<2)return `<div class="ph">${F.length?photo(i,0,true).replace('<img ',`<img ${previa(F[0])} `):photo(i)}${tag(i)}</div>`;
+  return `<div class="ph gal"><div class="track" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${esc(f)}" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':previa(f)}>`).join('')}</div>${tag(i)}<div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
 function galDots(t){const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.gdots button').forEach((b,j)=>b.classList.toggle('on',j===k))}
 function galGo(b,k){const t=b.closest('.gal').querySelector('.track');t.scrollTo({left:k*t.clientWidth,behavior:'smooth'})}
 const tag=i=>i.de&&i.status!=='esgotado'?'<span class="tag esp">Seleção especial</span>':i.status==='encomenda'?'<span class="tag esp">Sob encomenda</span>':i.status==='ultimas'&&i.ult?'<span class="tag last">Últimas peças</span>':i.status==='esgotado'?'<span class="tag">Esgotado</span>':'';
-function render(){if(ESTADO!=='ok'){chips.innerHTML='';count.textContent='';grid.setAttribute('aria-busy',ESTADO==='carregando');grid.innerHTML=ESTADO==='carregando'?'<div class="card esq" aria-hidden="true"><div class="ph"></div><h3></h3><small></small></div>'.repeat(6)+'<p class="sr" role="status">Carregando as peças</p>'
+function render(){if(ESTADO!=='ok'){chips.innerHTML='';count.textContent='';grid.setAttribute('aria-busy',ESTADO==='carregando');grid.innerHTML=ESTADO==='carregando'?'<div class="card esq" aria-hidden="true"><div class="ph"></div><h3></h3><small></small></div>'.repeat(6)+'<p class="sr" role="status">Carregando as peças</p><p class="empty demora">Carregando as peças, leva alguns segundos…</p>'
     :'<p class="empty" role="alert">Não consegui carregar as peças.<br>Confira sua internet.<br><button class="btn" style="width:auto;margin:18px auto 0;padding:12px 26px" onclick="buscarPecas()">Tentar de novo</button></p>';return}
   grid.removeAttribute('aria-busy');const r=filtered(),n=F.grp.size+F.mat.size+F.preco.size+F.tam.size+(F.disp?1:0);
   fCount.textContent=n||'';fApply.textContent=`Ver ${r.length} ${r.length===1?'peça':'peças'}`;
   const ch=[...[...F.grp].map(v=>['grp',v,v]),...[...F.mat].map(v=>['mat',v,v]),...[...F.preco].map(v=>['preco',v,PRICES.find(p=>p.k===v).t]),...[...F.tam].map(v=>['tam',v,'Tam. '+v])];
   chips.innerHTML=ch.map(([k,v,t])=>`<button class="chip" onclick="tg('${k}','${esc(v)}')">${esc(t)} <b>✕</b></button>`).join('')+(F.disp?`<button class="chip" onclick="F.disp=false;upd()">Só disponíveis <b>✕</b></button>`:'');
   count.textContent=n?`${r.length} de ${items.length} peças`:'';
-  grid.innerHTML=r.map(i=>`<button class="card ${i.status==='esgotado'?'sold':''}" onclick="openP('${esc(i.sku)}')"><div class="ph">${photo(i,600)}${tag(i)}${fotosOf(i).length>1?`<span class="nfotos">${fotosOf(i).length} fotos</span>`:''}</div>
+  grid.innerHTML=r.map((i,n)=>`<button class="card ${i.status==='esgotado'?'sold':''}" onclick="openP('${esc(i.sku)}')"><div class="ph">${photo(i,600,n<4)}${tag(i)}${fotosOf(i).length>1?`<span class="nfotos">${fotosOf(i).length} fotos</span>`:''}</div>
     <h3>${esc(i.name)}</h3><small>${esc(i.cat)}</small><b class="pr">${precoH(i)}</b></button>`).join('')
     ||(ESP?'<p class="empty">Nenhuma peça na Seleção Especial no momento.</p>':'')||(items.length?'':'<p class="empty">Novas peças em breve.</p>')||'<p class="empty">Nenhuma peça com esses filtros.<br><button class="btn ghost" style="width:auto;margin:14px auto 0;padding:10px 20px" onclick="clearF()">Limpar filtros</button></p>'}
 
